@@ -19,5 +19,10 @@
         4장. 코루틴 빌더와 Job
       </a>
     </li>
+    <li>
+      <a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/%5B%EC%BD%94%ED%8B%80%EB%A6%B0-%EC%BD%94%EB%A3%A8%ED%8B%B4%EC%9D%98-%EC%A0%95%EC%84%9D%5D-5%EC%9E%A5">
+        5장. async와 deferred
+      </a>
+    </li>
   </ul>
 </details>
