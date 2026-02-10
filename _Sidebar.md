@@ -34,5 +34,10 @@
         6장. CoroutineContext
       </a>
     </li>
+    <li>
+      <a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/7%EC%9E%A5.-%EA%B5%AC%EC%A1%B0%ED%99%94%EB%90%9C-%EB%8F%99%EC%8B%9C%EC%84%B1">
+        7장. 구조화된 동시성 
+      </a>
+    </li>
   </ul>
 </details>
