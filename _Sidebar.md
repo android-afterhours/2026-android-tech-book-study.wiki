@@ -39,5 +39,11 @@
         7장. 구조화된 동시성 
       </a>
     </li>
+    <li>
+      <a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/8%EC%9E%A5.-%EC%98%88%EC%99%B8-%EC%B2%98%EB%A6%AC">
+        8장. 예외 처리
+      </a>
+    </li>
   </ul>
+
 </details>
