@@ -44,6 +44,11 @@
         8장. 예외 처리
       </a>
     </li>
+    <li>
+      <a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/9%EC%9E%A5-%EC%9D%BC%EC%8B%9C-%EC%A4%91%EB%8B%A8-%ED%95%A8%EC%88%98">
+        9장. 일시 중단 함수
+      </a>
+    </li>
   </ul>
 
 </details>
