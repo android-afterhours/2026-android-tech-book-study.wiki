@@ -55,7 +55,7 @@
       </a>
     </li>
     <li>
-      <a href="">
+      <a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/Ch11.-%EC%BD%94%EB%A3%A8%ED%8B%B4-%EC%8B%AC%ED%99%94">
         11장. 코루틴 심화 
       </a>
     </li>
