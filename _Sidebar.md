@@ -59,6 +59,11 @@
         11장. 코루틴 심화 
       </a>
     </li>
+    <li>
+      <a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/CH-12.-%EC%BD%94%EB%A3%A8%ED%8B%B4-%EB%8B%A8%EC%9C%84-%ED%85%8C%EC%8A%A4%ED%8A%B8">
+        12장. 코루틴 단위 테스트
+      </a>
+    </li>
   </ul>
 
 </details>
