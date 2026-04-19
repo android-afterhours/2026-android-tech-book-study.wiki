@@ -1,9 +1,8 @@
 <h1>📚 스터디 자료</h1>
 
 <h2>📘 Language</h2>
-
 <details>
-  <summary><strong>코틀린 코루틴의 정석</strong></summary>
+  <summary><h3>코틀린 코루틴의 정석</h3></summary>
 
   <ul>
     <li>
