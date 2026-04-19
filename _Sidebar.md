@@ -1,9 +1,7 @@
 <h1>📚 스터디 자료</h1>
-
 <h2>📘 Language</h2>
 <details>
   <summary><h3>코틀린 코루틴의 정석</h3></summary>
-
   <ul>
     <li>
       <a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/Ch01.-%EC%8A%A4%EB%A0%88%EB%93%9C-%EA%B8%B0%EB%B0%98-%EC%9E%91%EC%97%85%EC%9D%98-%ED%95%9C%EA%B3%84%EC%99%80-%EC%BD%94%EB%A3%A8%ED%8B%B4%EC%9D%98-%EB%93%B1%EC%9E%A5">
