@@ -208,6 +208,6 @@
     <li><a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/[38]-Compose-Preview는-어떻게-작동하고-사용하고-계신-Preview-어노테이션은-어떤-것이-있나요">[38] Compose Preview는 어떻게 작동하고 사용하고 계신 Preview 어노테이션은 어떤 것이 있나요?</a></li>
     <li><a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/[39]-Compose-UI-컴포넌트-또는-스크린-유닛-테스트를-작성해-본-적이-있나요-어떤-시나리오에서-작성해-봤나요">[39] Compose UI 컴포넌트 또는 스크린 유닛 테스트를 작성해 본 적이 있나요? 어떤 시나리오에서 작성해 봤나요?</a></li>
     <li><a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/[40]-스크린샷-테스트(screenshot-testing)란-무엇이며-UI-일관성을-보장하는-데-어떻게-도움이-되나요">[40] 스크린샷 테스트(screenshot testing)란 무엇이며, UI 일관성을 보장하는 데 어떻게 도움이 되나요?</a></li>
-    <li><a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/[41]-Jetpack-Compose에서-접근성을-어떻게-보장하나요">[41] Jetpack Compose에서 접근성을 어떻게 보장하나요?</a></li>
+    <li><a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/41-Jetpack-Compose에서-접근성을-어떻게-보장하나요">[41] Jetpack Compose에서 접근성을 어떻게 보장하나요?</a></li>
   </ul>
 </details>
