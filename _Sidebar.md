@@ -64,11 +64,6 @@
         12장. 코루틴 단위 테스트
       </a>
     </li>
-    <li>
-      <a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/테스트">
-        12장. 코루틴 단위 테스트
-      </a>
-    </li>
   </ul>
 
 </details>
