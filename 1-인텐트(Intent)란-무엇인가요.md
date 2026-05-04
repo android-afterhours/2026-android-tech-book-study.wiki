@@ -33,9 +33,13 @@ startActivity(intent)
 
 적절한 앱을 찾지 못하면 `ActivityNotFoundException` 이 발생합니다. 
 
+시스템이 자동으로 다른 앱을 설치하거나 폴백을 제공하지 않기 때문에, 개발자가 직접 처리해야 합니다.
+try-catch로 감싸거나, 혹은 `resolveActivity()` 사용하는 방식으로 대응할 수 있습니다. 
+
 ## 이슈 링크
 
 - [암시적 인텐트 보충 설명](https://github.com/android-afterhours/2026-android-tech-book-study/issues/76)
+- [Intent Filter에 대해서 알려주세요!](https://github.com/android-afterhours/2026-android-tech-book-study/issues/82)
 
 ## 링크
 
