@@ -139,7 +139,7 @@ override fun onDestroyView() {
 
 `Observer 등록 시` 반드시 지켜야 할 것:
 
-- ✅ `LiveData.observe(viewLifecycleOwner)` (Fragment의 `this` 사용 금지)
+- ✅ `LiveData.observe(viewLifecycleOwner)` (Fragment의 `this` 사용 금지) View 가 아닌 Fragment 생명주기이므로 
 - ✅ `Flow.collect`는 `viewLifecycleOwner.lifecycleScope` + `repeatOnLifecycle`
 - ✅ `onViewCreated`에서 등록 (onCreateView가 아닌)
 
