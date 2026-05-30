@@ -1,4 +1,4 @@
-AndroidManifest는 공식 문서 표현으로 *"Android 빌드 도구, Android 운영체제 및 Google Play에 앱에 관한 필수 정보를 설명"*하는 파일로, 앱과 시스템 사이의 청사진 역할을 합니다. 권한 역시 *"앱이 어떤 Android 버전을 지원하든 매니페스트에서 `<uses-permission>` 요소로 모든 권한 요청을 선언해야"* 할 만큼, 시스템 동작의 상당 부분이 이 파일의 선언에 의존합니다. 아래 6가지가 그 핵심 역할입니다. ([[매니페스트 개요](https://developer.android.com/guide/topics/manifest/manifest-intro?hl=ko)](https://developer.android.com/guide/topics/manifest/manifest-intro?hl=ko))
+AndroidManifest는 공식 문서 표현으로 *"Android 빌드 도구, Android 운영체제 및 Google Play에 앱에 관한 필수 정보를 설명"*하는 파일로, 앱과 시스템 사이의 청사진 역할을 합니다. 권한 역시 *"앱이 어떤 Android 버전을 지원하든 매니페스트에서 `<uses-permission>` 요소로 모든 권한 요청을 선언해야"* 할 만큼, 시스템 동작의 상당 부분이 이 파일의 선언에 의존합니다. 아래 6가지가 그 핵심 역할입니다. ([[공식 문서](https://developer.android.com/guide/topics/manifest/manifest-intro?hl=ko ))
 
 | 역할 | 의미 | 예시 |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ startActivity(Intent(this, DetailActivity::class.java))
 
 ### 4. Activity가 AndroidManifest에 등록되지 않으면
 
-공식 문서는 *"매니페스트 파일에서 선언하지 않은 구성요소는 시스템에서 이를 시작할 수 없습니다"* 라고 못박습니다 — 아래의 `ActivityNotFoundException`이 바로 이 규칙의 결과입니다. ([[매니페스트 개요](https://developer.android.com/guide/topics/manifest/manifest-intro?hl=ko)](https://developer.android.com/guide/topics/manifest/manifest-intro?hl=ko))
+공식 문서는 *"매니페스트 파일에서 선언하지 않은 구성요소는 시스템에서 이를 시작할 수 없습니다"* 라고 라고 말합니다. — 아래의 `ActivityNotFoundException`이 바로 이 규칙의 결과입니다. ([[공식 문서](https://developer.android.com/guide/topics/manifest/manifest-intro?hl=ko))
 
 Activity 클래스를 코드로 작성하더라도 **Manifest에 `<activity>` 태그로 등록하지 않으면 OS는 그 존재 자체를 인식하지 못합니다.**
 
