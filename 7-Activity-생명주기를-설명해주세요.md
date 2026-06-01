@@ -119,3 +119,8 @@ override fun onStop() {
 
 > 공식 문서: *"onPause를 사용하여 데이터를 저장하거나 네트워크 호출, DB 트랜잭션을 실행해서는 안 됩니다 … 영구 데이터는 onStop()이 호출되었을 때 저장해야 합니다."* ([[Activity 생명주기](https://developer.android.com/guide/components/activities/activity-lifecycle?hl=ko)])
 > 
+
+## 관련 질문
+
+- [투명한 액티비티의 생명주기 변화](https://github.com/android-afterhours/2026-android-tech-book-study/issues/86)
+- [Flow collect 시에 repeatOnLifecycle(STARTED)가 기본인 이유](https://github.com/android-afterhours/2026-android-tech-book-study/issues/90)
