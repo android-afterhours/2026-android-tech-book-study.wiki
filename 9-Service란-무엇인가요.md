@@ -199,3 +199,8 @@ stopService()   → 비로소 onDestroy
 
 - **Android 8+ (API 26)**: 앱이 백그라운드일 때 일반 Service 시작 불가 → Foreground Service 또는 WorkManager 사용. 공식 문서: *"API 수준 26 이상을 타겟팅하는 경우 앱 자체가 포그라운드에 있지 않을 때 … 백그라운드 서비스 실행에 제한을 적용합니다"*, 그리고 *"즉시 실행이 필요없는 작업엔 WorkManager를 사용"*하라고 권장합니다. ([[Service 개요](https://developer.android.com/guide/components/services?hl=ko)])
 - **Android 14+ (API 34)**: Foreground Service의 `foregroundServiceType` 선언 필수 — 미선언 시 "startForeground() 호출 시 `MissingForegroundServiceTypeException`을 발생"시킵니다. ([[포그라운드 서비스 유형 선언](https://developer.android.com/develop/background-work/services/fgs/declare?hl=ko)])
+
+## 관련 질문
+
+- [ervice의 생명주기에 대해서 알려주세요](https://github.com/android-afterhours/2026-android-tech-book-study/issues/92)
+
