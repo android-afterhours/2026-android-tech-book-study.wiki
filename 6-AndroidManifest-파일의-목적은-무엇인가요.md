@@ -148,6 +148,6 @@ Intent Filter를 가진 컴포넌트는 **`android:exported` 속성을 명시적
 
 ## 관련 질문
 
-- [AndroidManifest 파일에 하드웨어 및 소프트웨어 요구사항 정의](https://github.com/android-afterhours/2026-android-tech-book-study/issues/86)
+- [AndroidManifest 파일에 하드웨어 및 소프트웨어 요구사항 정의](https://github.com/android-afterhours/2026-android-tech-book-study/issues/85)
 
 ---
