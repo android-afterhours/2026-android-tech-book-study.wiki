@@ -14,6 +14,8 @@ AndroidManifest는 공식 문서 표현으로 *"Android 빌드 도구, Android �
 > AndroidManifest의 인텐트 필터는 앱 상호 작용을 어떻게 가능하게 하고, 액티비티 클래스가 AndroidManifest에 등록되어있지 않으면 어떻게 되나요?
 > 
 
+
+
 ---
 
 ### 1. Intent Filter란 무엇인가
@@ -142,3 +144,10 @@ Intent Filter를 가진 컴포넌트는 **`android:exported` 속성을 명시적
 - `exported="false"`: 같은 앱 내부에서만 호출 가능 (Intent Filter가 있어도 외부에서 못 부름)
 
 이는 보안상 외부 노출 여부를 개발자가 의식적으로 결정하도록 강제하는 장치입니다.
+
+
+## 관련 질문
+
+- [AndroidManifest 파일에 하드웨어 및 소프트웨어 요구사항 정의](https://github.com/android-afterhours/2026-android-tech-book-study/issues/86)
+
+---
