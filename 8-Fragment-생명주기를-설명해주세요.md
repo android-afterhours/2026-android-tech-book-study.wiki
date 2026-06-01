@@ -145,3 +145,9 @@ override fun onDestroyView() {
 
 > 참고: `onCreateView` 오버라이드는 **필수가 아닙니다**. 공식 문서는 대부분의 경우 `Fragment(@LayoutId)` 생성자로 레이아웃을 자동 inflate하고, 뷰 초기화·Observer 등록·어댑터 설정은 `onViewCreated`에서 하도록 권장합니다. ([[Fragment 생명주기](https://developer.android.com/guide/fragments/lifecycle?hl=ko)])
 >
+
+
+## 관련 질문
+
+- [Flow collect 시에 repeatOnLifecycle(STARTED)가 기본인 이유](https://github.com/android-afterhours/2026-android-tech-book-study/issues/90)
+- [Fragment와 Fragment 뷰 계층의 생명주기가 다른 부분에 대해서 설명해주세요](https://github.com/android-afterhours/2026-android-tech-book-study/issues/91)
