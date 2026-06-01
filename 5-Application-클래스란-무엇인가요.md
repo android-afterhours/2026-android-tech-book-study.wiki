@@ -48,3 +48,13 @@ Application 클래스는 **앱 프로세스의 진입점**이자 **전역 상태
 
 > Application은 **프로세스 수명 동안 단 한 번만 생성되는 전역 초기화·리소스 관리의 진입점**이고, Activity는 **화면 단위로 반복 생성·파괴되는 UI 컨트롤러**입니다. 그래서 전역 공유 자원은 Application이 맡고, 화면 단위 자원은 Activity가 맡습니다.
 >
+
+
+## 관련 질문
+
+- [어플리케이션 클래스 onTerminate 메서드](https://github.com/android-afterhours/2026-android-tech-book-study/issues/83)
+- [어플리케이션 클래스 onTrimMemory 메서드](https://github.com/android-afterhours/2026-android-tech-book-study/issues/84)
+- [MultiDexApplication 역할](https://github.com/android-afterhours/2026-android-tech-book-study/issues/87)
+- [Application.onCreate 실행 시점 및 주의사항](https://github.com/android-afterhours/2026-android-tech-book-study/issues/89)
+
+---
