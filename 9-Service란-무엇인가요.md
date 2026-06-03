@@ -140,7 +140,6 @@ class MyActivity : AppCompatActivity() {
 - 원격 서버 데이터 가져오기 (UI에서 결과 즉시 표시)
 - 블루투스/USB 디바이스 연결 관리
 - 음악 플레이어의 재생 상태 조회 (Started + Bound 혼합)
-- 같은 프로세스 내 컴포넌트 간 데이터 공유
 
 ---
 
@@ -202,5 +201,5 @@ stopService()   → 비로소 onDestroy
 
 ## 관련 질문
 
-- [ervice의 생명주기에 대해서 알려주세요](https://github.com/android-afterhours/2026-android-tech-book-study/issues/92)
+- [Service의 생명주기에 대해서 알려주세요](https://github.com/android-afterhours/2026-android-tech-book-study/issues/92)
 
