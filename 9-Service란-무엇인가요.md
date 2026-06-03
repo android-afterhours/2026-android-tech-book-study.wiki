@@ -202,4 +202,5 @@ stopService()   → 비로소 onDestroy
 ## 관련 질문
 
 - [Service의 생명주기에 대해서 알려주세요](https://github.com/android-afterhours/2026-android-tech-book-study/issues/92)
+- [Service에게 즉시 실행이 필요하지 않은 백그라운드 작업을 시키지 않는 이유](https://github.com/android-afterhours/2026-android-tech-book-study/issues/88)
 
