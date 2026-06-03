@@ -11,6 +11,11 @@
 | **실행 시간 제약** | **매우 짧아야 함** (다음 Activity 전환 블로킹) | 비교적 여유 있음 |
 | **다음 단계** | `onResume` 또는 `onStop` | `onRestart` 또는 `onDestroy` |
 
+| onPause | onStop |
+|----|----|
+| <img width="501" height="688" alt="image" src="https://github.com/user-attachments/assets/27c32a4f-ba43-47a1-babc-e9f6b3854311" /> | <img width="460" height="670" alt="image" src="https://github.com/user-attachments/assets/f40109c8-afcd-488a-a511-65b8e467ed3c" /> |
+
+
 **호출 시나리오 예시**
 
 - `onPause()`만 호출: 다이얼로그가 위에 뜸, 멀티윈도우에서 다른 창이 활성화됨, 반투명 Activity가 위에 올라옴
