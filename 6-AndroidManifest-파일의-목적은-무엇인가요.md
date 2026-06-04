@@ -51,11 +51,11 @@ Intent Filter는 세 가지 요소로 구성됩니다.
 <intent-filter>
     <action android:name="android.intent.action.VIEW" />
     <category android:name="android.intent.category.BROWSABLE" />
-    <data android:scheme="https" android:host="cashwalk.io" />
+    <data android:scheme="https" android:host="afterhours.io" />
 </intent-filter>
 ```
 
-브라우저에서 `https://cashwalk.io/...` 링크를 누르면 OS가 이 필터를 매칭해 해당 Activity를 띄웁니다.
+브라우저에서 `https://afterhours.io/...` 링크를 누르면 OS가 이 필터를 매칭해 해당 Activity를 띄웁니다.
 
 **(3) 콘텐츠 공유 받기**
 
