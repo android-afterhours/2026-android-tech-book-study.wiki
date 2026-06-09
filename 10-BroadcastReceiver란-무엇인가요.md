@@ -39,9 +39,32 @@
 
 ## 유의 사항 
 
-- 생명주기 관리 
-- 백그라운드 실행 제한
-- 보안 
+### 생명주기 관리 
+
+동적으로 등록하는 경우 메모리 누수 방지하기 위해 unregisterReceiver 사용해 리시버 등록 해제 필수 
+
+```kotlin
+class MyActivity : AppCompatActivity() {
+
+    private val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            // Activity의 UI 접근 가능
+        }
+    }
+
+    override fun onDestroy() {
+        // 등록 해제하지 않으면, 액티비티에 대한 참조 유지되어 메모리 누수 발생 
+        unregisterReceiver(receiver)
+        super.onDestroy()
+    }
+}
+```
+
+### 백그라운드 실행 제한
+
+
+### 보안 
+
 
 ## 실전 질문 
 
