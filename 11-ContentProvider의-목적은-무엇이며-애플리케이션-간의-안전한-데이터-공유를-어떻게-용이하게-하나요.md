@@ -197,3 +197,16 @@ startActivity(Intent.createChooser(intent, "이미지 공유"))
 # 실전 질문 
 
 >ContentProvider URI의 주요 구성 요소는 무엇이며, ContentResolver는 데이터를 쿼리하거나 수정하기 위해 ContentProvider와 어떻게 상호작용 하나요? 
+
+=> ContentProvider URI는 어떤 Provider의 어떤 데이터에 접근할지 나타내는 주소로, `content://authority/path/id` 형태로 구성됩니다. 
+
+- `content://` : ContentProvider를 통해 접근하는 URI임을 의미 
+- `authority` : ContentProvider 식별하기 위한 고유 이름 
+- `path` : 데이터 유형 지정 
+- `id` : 데이터셋 내의 특정 항목 참조 
+
+앱은 ContentProvider에 직접 접근하지 않고 `ContentResolver`를 통해 query, insert, update, delete 요청을 보냅니다. 
+
+`ContentResolver`는 URI의 authority를 기준으로 적절한 Provider를 찾고, 해당 Provider의 메서드를 호출해 데이터를 조회하거나 수정합니다. 
+
+데이터 조회는 Cursor, 삽입은 새로 생성된 Uri, 수정/삭제는 처리된 row count로 받을 수 있습니다.
