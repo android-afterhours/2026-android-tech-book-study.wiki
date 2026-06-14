@@ -210,3 +210,7 @@ startActivity(Intent.createChooser(intent, "이미지 공유"))
 `ContentResolver`는 URI의 authority를 기준으로 적절한 Provider를 찾고, 해당 Provider의 메서드를 호출해 데이터를 조회하거나 수정합니다. 
 
 데이터 조회는 Cursor, 삽입은 새로 생성된 Uri, 수정/삭제는 처리된 row count로 받을 수 있습니다.
+
+# 관련 질문 
+
+[리소스나 초기 셋업을 위해 ContentProvider를 사용하는 사용 사례](https://github.com/android-afterhours/2026-android-tech-book-study/issues/93)
