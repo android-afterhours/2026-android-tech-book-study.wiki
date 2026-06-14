@@ -145,7 +145,7 @@ class MainActivity : AppCompatActivity() {
                 "외부 앱에서 리워드 완료 이벤트 수신: rewardId=$rewardId, point=$point"
             )
 
-            // 예: 포인트 갱신 API 호출, 화면 갱신, 로컬 캐시 무효화 등
+            // 예: 포인트 갱신 API 호출, 화면 갱신 등
         }
     }
 
@@ -173,16 +173,31 @@ class MainActivity : AppCompatActivity() {
 
 ## 매니페스트 파일을 통한 정적 등록
 
-앱이 실행 중이지 않을 때도 처리해야 하는 이벤트에 사용
+앱이 실행 중이지 않을 때도 처리해야 하는 이벤트에 사용합니다. 
 
-```kotlin 
+```xml  
+<receiver
+    android:name=".BootReceiver"
+    android:exported="false">
+    <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+    </intent-filter>
+</receiver>
 ```
+
+다만, Android 8 (API 26) 이상에서는 대부분의 암시적 브로드캐스트 수신이 제한됩니다. 
+
+📌 **암시적 vs 명시적 브로드캐스트 차이점** 
+
+- 암시적 브로드캐스트
+- 명시적 브로드캐스트 
 
 ## 코드를 통한 동적 등록
 
-앱이 활성 상태이거나 특정 상태일 때만 처리해야 하는 이벤트에 사용 
+앱이 활성 상태이거나 특정 상태일 때만 처리해야 하는 이벤트에 사용합니다. 
 
 ```kotlin 
+
 ```
 
 # 유의 사항 
