@@ -82,7 +82,7 @@ class MainActivity : AppCompatActivity() {
             this,
             logoutReceiver,
             filter,
-            ContextCompat.RECEIVER_NOT_EXPORTED // 다른 앱에서 보낸 브로드캐스트는 받을 수 없음
+            ContextCompat.RECEIVER_NOT_EXPORTED // 다른 앱에서 보낸 브로드캐스트 수신 불가 
         )
     }
 
@@ -130,9 +130,43 @@ object ExternalBroadcastAction {
 }
 ```
 
-```
-```
+```kotlin
+class MainActivity : AppCompatActivity() {
 
+    private val rewardCompleteReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != ExternalBroadcastAction.ACTION_REWARD_COMPLETE) return
+
+            val rewardId = intent.getStringExtra(ExternalBroadcastAction.EXTRA_REWARD_ID)
+            val point = intent.getIntExtra(ExternalBroadcastAction.EXTRA_POINT, 0)
+
+            Log.d(
+                "RewardReceiver",
+                "외부 앱에서 리워드 완료 이벤트 수신: rewardId=$rewardId, point=$point"
+            )
+
+            // 예: 포인트 갱신 API 호출, 화면 갱신, 로컬 캐시 무효화 등
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        val filter = IntentFilter(ExternalBroadcastAction.ACTION_REWARD_COMPLETE)
+
+        ContextCompat.registerReceiver(
+            this,
+            rewardCompleteReceiver,
+            filter,
+            ContextCompat.RECEIVER_EXPORTED // 다른 앱이 보낸 브로드캐스트 수신 가능 
+        )
+    }
+
+    override fun onStop() {
+        unregisterReceiver(rewardCompleteReceiver)
+        super.onStop()
+    }
+}
 ```
 
 # 브로드캐스트 리시버 등록 방법 
