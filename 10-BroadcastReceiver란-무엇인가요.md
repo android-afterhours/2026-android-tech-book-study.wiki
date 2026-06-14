@@ -1,4 +1,4 @@
-## 개념 및 목적 
+# 개념 및 목적 
 
 브로드캐스트 리시버는 **앱이 안드로이드 OS 전체의 브로드캐스트 메시지 또는 앱 특정 브로드캐스트를 수신하고 응답**할 수 있도록 하는 컴포넌트입니다. 
 
@@ -6,26 +6,54 @@
 - 액티비티 및 서비스 생명주기에 연결되지 않는 이벤트 처리에 사용 
 - 앱이 백그라운드에서 계속 실행되지 않아도 변경사항에 반응할 수 있도록 메시징 시스템 역할 (리소스 절약) 
 
-## 사용 사례 
+# 사용 사례 
 
 - 네트워크 연결 상태 변경 모니터링 
 - SMS, 통화 이벤트에 응답 
 - 충전 상태 같은 시스템 이벤트에 대한 UI 갱신 
 - 커스텀 브로드캐스트로 작업 또는 알람 예약 
 
-## 브로드캐스트 유형 
+# 브로드캐스트 유형 
 
-1. **시스템 브로드캐스트**: 안드로이드 OS에서 배터리 잔량 변경, 시간대 업데이트, 네트워크 연결 변경 같은 시스템 이벤트를 앱에 전달하기 위해 사용 
+## 시스템 브로드캐스트
+
+안드로이드 OS에서 배터리 잔량 변경, 시간대 업데이트, 네트워크 연결 변경 같은 시스템 이벤트를 앱에 전달하기 위해 사용 
+
+| Action | 발생 시점 |
+|---|---|
+| `Intent.ACTION_BATTERY_LOW` | 배터리 부족 상태 진입 |
+| `Intent.ACTION_BATTERY_OKAY` | 배터리 부족 상태에서 회복 |
+| `Intent.ACTION_POWER_CONNECTED` | 충전기 연결됨 |
+| `Intent.ACTION_POWER_DISCONNECTED` | 충전기 분리됨 |
+| `Intent.ACTION_BOOT_COMPLETED` | 기기 부팅 완료 |
+| `Intent.ACTION_TIME_CHANGED` | 사용자가 시간을 직접 변경 |
+| `Intent.ACTION_DATE_CHANGED` | 날짜 변경 |
+| `Intent.ACTION_LOCALE_CHANGED` | 언어/지역 설정 변경 |
+| `Intent.ACTION_AIRPLANE_MODE_CHANGED` | 비행기 모드 변경 |
+| `Intent.ACTION_SCREEN_ON` | 화면 켜짐 |
+| `Intent.ACTION_SCREEN_OFF` | 화면 꺼짐 |
+| `Intent.ACTION_USER_PRESENT` | 잠금 해제 후 기기 사용 가능 |
+| `Intent.ACTION_MY_PACKAGE_REPLACED` | 내 앱이 업데이트됨 |
+| `BluetoothAdapter.ACTION_STATE_CHANGED` | 블루투스 ON/OFF 상태 변경 |
+| `WifiManager.WIFI_STATE_CHANGED_ACTION` | Wi-Fi ON/OFF 상태 변경 |
+
+## 커스텀 브로드캐스트
+
+앱 내부 또는 앱 간에 특정 정보나 이벤트 전달을 위해 사용 
+
+### 앱 내부 브로드캐스트 
 
 ```kotlin 
+
 ```
 
-2. **커스텀 브로드캐스트**: 앱 내부 또는 앱 간에 특정 정보나 이벤트 전달을 위해 사용 
+### 앱 간 브로드캐스트 
 
 ```kotlin 
+
 ```
 
-## 브로드캐스트 리시버 등록 방법 
+# 브로드캐스트 리시버 등록 방법 
 
 1. **매니페스트 파일을 통한 정적 등록**: 앱이 실행 중이지 않을 때도 처리해야 하는 이벤트에 사용
 
@@ -37,9 +65,9 @@
 ```kotlin 
 ```
 
-## 유의 사항 
+# 유의 사항 
 
-### 생명주기 관리 
+## 생명주기 관리 
 
 동적으로 등록하는 경우 메모리 누수 방지하기 위해 unregisterReceiver 사용해 리시버 등록 해제 필수 
 
@@ -60,13 +88,11 @@ class MyActivity : AppCompatActivity() {
 }
 ```
 
-### 백그라운드 실행 제한
+## 백그라운드 실행 제한
 
+## 보안 
 
-### 보안 
-
-
-## 실전 질문 
+# 실전 질문 
 
 >브로드캐스트의 유형에는 어떤 것이 있으며, 기능 및 사용 측면에서 시스템 브로드캐스트와 커스텀 브로드캐스트는 어떤 차이가 있나요?
 
