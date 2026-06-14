@@ -67,7 +67,7 @@
 </details>
 
 <h2>📱 Android</h2>
-<h3><a href="https://github.com/android-afterhours/2026-android-tech-book-study/wiki/Android-Manifest-Interview">Android Manifest Interview</a></h3>
+<h3>Android Manifest Interview</h3>
 
 <details>
   <summary><strong>Android Framework</strong></summary>
