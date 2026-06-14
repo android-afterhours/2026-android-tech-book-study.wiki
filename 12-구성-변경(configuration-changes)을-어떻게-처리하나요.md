@@ -43,16 +43,6 @@ private val viewModel: UserViewModel by viewModels()
 * 입력 중인 텍스트
 * 체크 여부
 
-```
-화면 회전 전
-→ onSaveInstanceState() 호출
-→ keyword 저장
-
-화면 회전 후 Activity 재생성
-→ onCreate(savedInstanceState) 호출
-→ savedInstanceState에서 keyword 복원
-```
-
 ```kotlin 
 class SearchActivity : AppCompatActivity() {
 
@@ -64,6 +54,7 @@ class SearchActivity : AppCompatActivity() {
 
         val editText = findViewById<EditText>(R.id.editText)
 
+        // Bundle에 저장된 데이터 복원 
         keyword = savedInstanceState?.getString(KEY_KEYWORD) ?: ""
         editText.setText(keyword)
 
@@ -72,6 +63,7 @@ class SearchActivity : AppCompatActivity() {
         }
     }
 
+    // 구성 변경 시에도 유지되어야 하는 데이터를 Bundle에 저장 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString(KEY_KEYWORD, keyword)
         super.onSaveInstanceState(outState)
@@ -146,4 +138,27 @@ override fun onConfigurationChanged(newConfig: Configuration) {
 # 실전 질문 2 
 
 >AndroidManifest 파일에서 android:configChanges 속성은 액티비티 생명주기와 동작에 어떤 영향을 미치며, 액티비티 재시작에 의존하는 것이 아니라 onConfigurationChanged() 메서드를 사용해야 하는 시나리오의 예시를 들어주세요.
+
+`android:configChanges`는 구성 변경이 발생해도 Activity를 재시작하지 않고, 현재 Activity 인스턴스가 직접 처리하게 만드는 속성입니다.
+
+| 속성 | 의미 |
+|---|---|
+| `orientation` | 화면 방향 변경 |
+| `screenSize` | 현재 사용 가능한 화면 크기 변경 |
+| `smallestScreenSize` | 화면의 가장 작은 크기 변경 |
+| `screenLayout` | 화면 레이아웃 특성 변경 |
+| `keyboardHidden` | 키보드 표시/숨김 상태 변경 |
+| `keyboard` | 키보드 종류 변경 |
+| `locale` | 언어/지역 설정 변경 |
+| `layoutDirection` | 화면 방향 변경, 예: LTR ↔ RTL |
+| `fontScale` | 시스템 글자 크기 변경 |
+| `uiMode` | 다크모드/라이트모드 등 UI 모드 변경 |
+| `density` | 화면 밀도 변경 |
+
+아래 예시와 같이 액티비티 재생성이 사용자 경험을 해치는 경우에는 구성 변경을 수동으로 처리합니다. 
+
+- **동영상 플레이어 PiP 모드 전환**
+  - 영상 재생 Activity가 PiP 모드로 전환되거나 화면 크기가 바뀔 때마다 Activity가 재시작되면, 영상 플레이어가 끊기거나 재초기화될 수 있습니다. 
+- **폴더블 기기, 멀티윈도우 환경**
+  - 사용자가 창 크기를 조절할 때마다 Activity가 계속 재생성되면 UX가 나빠질 수 있습니다. 
 
