@@ -42,6 +42,158 @@ ContentProvider는 데이터 접근 주소로 URI를 사용하며, URI는 다음
 
 # 구현 방법 
 
+## 앱 간 데이터 공유 
+
+우리 앱에서 공지 목록 데이터를 외부 앱에 제공해야 한다고 가정해봅시다. 
+
+```kotlin 
+object NoticeContract {
+    const val AUTHORITY = "com.example.provider.notice"
+    val CONTENT_URI: Uri = Uri.parse("content://$AUTHORITY/notices")
+
+    const val COLUMN_ID = "_id"
+    const val COLUMN_TITLE = "title"
+    const val COLUMN_CONTENT = "content"
+}
+```
+
+```kotlin
+class NoticeProvider : ContentProvider() {
+
+    override fun onCreate(): Boolean {
+        return true
+    }
+
+    override fun query(
+        uri: Uri,
+        projection: Array<out String>?,
+        selection: String?,
+        selectionArgs: Array<out String>?,
+        sortOrder: String?
+    ): Cursor {
+        val cursor = MatrixCursor(
+            arrayOf(
+                NoticeContract.COLUMN_ID,
+                NoticeContract.COLUMN_TITLE,
+                NoticeContract.COLUMN_CONTENT
+            )
+        )
+
+        cursor.addRow(arrayOf(1, "점검 안내", "오늘 23시부터 서버 점검이 있습니다."))
+        cursor.addRow(arrayOf(2, "이벤트 안내", "신규 이벤트가 시작되었습니다."))
+
+        return cursor
+    }
+
+    override fun getType(uri: Uri): String {
+        return "vnd.android.cursor.dir/vnd.${NoticeContract.AUTHORITY}.notices"
+    }
+
+    override fun insert(uri: Uri, values: ContentValues?): Uri? {
+        throw UnsupportedOperationException("읽기 전용 Provider입니다.")
+    }
+
+    override fun delete(
+        uri: Uri,
+        selection: String?,
+        selectionArgs: Array<out String>?
+    ): Int {
+        throw UnsupportedOperationException("읽기 전용 Provider입니다.")
+    }
+
+    override fun update(
+        uri: Uri,
+        values: ContentValues?,
+        selection: String?,
+        selectionArgs: Array<out String>?
+    ): Int {
+        throw UnsupportedOperationException("읽기 전용 Provider입니다.")
+    }
+}
+```
+
+```xml 
+<provider
+    android:name=".NoticeProvider"
+    android:authorities="com.example.provider.notice"
+    android:exported="true" />
+```
+
+외부 앱에서는 contentResolver로 데이터 조회하여 사용합니다. 
+
+```kotlin 
+val uri = Uri.parse("content://com.example.provider.notice/notices")
+
+contentResolver.query(
+    uri,
+    null,
+    null,
+    null,
+    null
+)?.use { cursor ->
+    val titleIndex = cursor.getColumnIndexOrThrow("title")
+    val contentIndex = cursor.getColumnIndexOrThrow("content")
+
+    while (cursor.moveToNext()) {
+        val title = cursor.getString(titleIndex)
+        val content = cursor.getString(contentIndex)
+
+        Log.d("NoticeClient", "$title / $content")
+    }
+}
+```
+
+## 이미지 및 파일 공유 
+
+실무에서는 직접 ContentProvider를 구현하기보다 FileProvider를 자주 씁니다. 예를 들어 우리 앱의 캐시 이미지 파일을 카카오톡, 메일, 공유 시트 등에 전달할 때 사용합니다.
+
+```xml
+<provider
+    android:name="androidx.core.content.FileProvider"
+    android:authorities="${applicationId}.fileprovider"
+    android:exported="false"
+    android:grantUriPermissions="true">
+
+    <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/file_paths" />
+
+</provider>
+```
+
+file_paths.xml 파일에서 FileProvider가 접근 가능한 파일 범위를 정합니다. 
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path
+        name="cache"
+        path="." />
+</paths>
+```
+
+`file://`은 파일의 실제 경로를 직접 노출하는 방식이라 앱 간 파일 공유에 적합하지 않습니다. Android 7.0부터는 `file://` URI 노출 시 예외가 발생할 수 있고, 다른 앱이 해당 경로에 접근하지 못할 수도 있습니다. 
+
+그래서 FileProvider를 사용해 `content://` URI를 생성하고, Intent에 `FLAG_GRANT_READ_URI_PERMISSION`을 추가해 특정 앱에만 임시 접근 권한을 부여하는 방식이 권장됩니다.
+
+```kotlin 
+val file = File(cacheDir, "sample.jpg")
+
+val uri = FileProvider.getUriForFile(
+    this,
+    "${packageName}.fileprovider",
+    file
+)
+
+val intent = Intent(Intent.ACTION_SEND).apply {
+    type = "image/jpeg"
+    putExtra(Intent.EXTRA_STREAM, uri)
+    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+}
+
+startActivity(Intent.createChooser(intent, "이미지 공유"))
+```
+
 # 실전 질문 
 
 >ContentProvider URI의 주요 구성 요소는 무엇이며, ContentResolver는 데이터를 쿼리하거나 수정하기 위해 ContentProvider와 어떻게 상호작용 하나요? 
