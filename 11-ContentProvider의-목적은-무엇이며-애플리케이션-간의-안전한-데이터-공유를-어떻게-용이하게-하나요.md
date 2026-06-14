@@ -152,7 +152,7 @@ contentResolver.query(
     android:name="androidx.core.content.FileProvider"
     android:authorities="${applicationId}.fileprovider"
     android:exported="false"
-    android:grantUriPermissions="true">
+    android:grantUriPermissions="true"> <!-- 특정 URI에 한해 임시 권한 부여 가능 -->
 
     <meta-data
         android:name="android.support.FILE_PROVIDER_PATHS"
@@ -188,7 +188,7 @@ val uri = FileProvider.getUriForFile(
 val intent = Intent(Intent.ACTION_SEND).apply {
     type = "image/jpeg"
     putExtra(Intent.EXTRA_STREAM, uri)
-    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) // URI 받는 앱에 읽기 권한 부여 
 }
 
 startActivity(Intent.createChooser(intent, "이미지 공유"))
