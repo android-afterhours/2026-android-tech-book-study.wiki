@@ -173,7 +173,7 @@ class MainActivity : AppCompatActivity() {
 
 ## 매니페스트 파일을 통한 정적 등록
 
-앱이 실행 중이지 않을 때도 처리해야 하는 이벤트에 사용합니다. 
+**앱이 실행 중이지 않을 때도 처리해야 하는 이벤트**에 사용합니다. 
 
 ```xml  
 <receiver
@@ -185,26 +185,44 @@ class MainActivity : AppCompatActivity() {
 </receiver>
 ```
 
-다만, Android 8 (API 26) 이상에서는 대부분의 암시적 브로드캐스트 수신이 제한됩니다. 
+다만, Android 8 (API 26) 이상에서는 **대부분의 암시적 브로드캐스트 수신이 제한**됩니다. 
 
 📌 **암시적 vs 명시적 브로드캐스트 차이점** 
 
 - 암시적 브로드캐스트
-- 명시적 브로드캐스트 
+  - 수신 앱을 직접 지정하지 않고 action만 설정하는 방식 
+  - 해당 action을 인텐트 필터에 설정해둔 여러 앱이 수신 가능 
+- 명시적 브로드캐스트
+  - 수신 앱이나 리시버를 직접 지정하는 방식 (setPackage 또는 리시버 클래스 명시) 
+  - 지정한 앱 또는 리시버만 수신 가능 
 
 ## 코드를 통한 동적 등록
 
-앱이 활성 상태이거나 특정 상태일 때만 처리해야 하는 이벤트에 사용합니다. 
+**앱이 활성 상태이거나 특정 상태일 때만 처리해야 하는 이벤트**에 사용합니다. 
 
-```kotlin 
+```kotlin
+val receiver = MyBroadcastReceiver()
+val intentFilter = IntentFilter(Intent.ACTION_BATTERY_LOW)
 
+// Android 13 (API 33) 이상에서는 RECEIVER_EXPORTED 또는 RECEIVER_NOT_EXPORTED 플래그 필요 
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    registerReceiver(
+        receiver,
+        intentFilter,
+        Context.RECEIVER_NOT_EXPORTED
+    )
+} else {
+    registerReceiver(receiver, intentFilter)
+}
 ```
+
+AndroidX Core에서 제공하는 `ContextCompat.registerReceiver` 함수 사용하면, 위와 같은 API 버전 분기를 내부에서 처리해줍니다. 
 
 # 유의 사항 
 
 ## 생명주기 관리 
 
-동적으로 등록하는 경우 메모리 누수 방지하기 위해 unregisterReceiver 사용해 리시버 등록 해제 필수 
+동적으로 등록하는 경우 메모리 누수 방지하기 위해 `unregisterReceiver` 함수로 리시버 등록 해제 필수 
 
 ```kotlin
 class MyActivity : AppCompatActivity() {
@@ -225,9 +243,42 @@ class MyActivity : AppCompatActivity() {
 
 ## 백그라운드 실행 제한
 
+Android 8부터 백그라운드 앱은 [일부 예외적인 암시적 브로드캐스트](https://developer.android.com/develop/background-work/background-tasks/broadcasts/broadcast-exceptions?hl=ko)를 제외하고, 브로드캐스트 수신에 제한을 받습니다.
+
+따라서 앱이 실행 중일 때만 필요한 이벤트는 `registerReceiver()`로 동적 등록하고, 백그라운드에서 조건 기반 작업이 필요하면 `WorkManager`나 `JobScheduler`를 사용하는 것이 적절합니다.
+
 ## 보안 
+
+민감한 정보가 포함된 브로드캐스트는 **무단 접근을 방지하기 위해 권한으로 보호**해야 합니다. 
+
+```xml 
+<permission
+    android:name="com.example.app.permission.PRIVATE_BROADCAST"
+    android:protectionLevel="signature" />
+```
+
+`signature`는 같은 서명키로 서명된 앱만 권한을 가질 수 있다는 의미입니다. 
+
+```xml
+<receiver
+    android:name=".RewardCompleteReceiver"
+    android:exported="true"
+    android:permission="com.example.app.permission.PRIVATE_BROADCAST">
+    <intent-filter>
+        <action android:name="com.example.app.action.REWARD_COMPLETE" />
+    </intent-filter>
+</receiver> 
+```
+
+리시버는 exported 되어 있어도, 해당 권한이 없는 앱은 브로드캐스트를 보낼 수 없게 됩니다. 
 
 # 실전 질문 
 
 >브로드캐스트의 유형에는 어떤 것이 있으며, 기능 및 사용 측면에서 시스템 브로드캐스트와 커스텀 브로드캐스트는 어떤 차이가 있나요?
+
+=> 브로드캐스트는 OS 시스템과 상호 작용하는 반응형 어플리케이션을 구축하는 데 필수적인 컴포넌트입니다.
+
+유형은 크게 시스템 브로드캐스트와 커스텀 브로드캐스트로 나눌 수 있고, 추가로 수신 대상 지정 여부에 따라 암시적/명시적, 등록 방식에 따라 정적/동적 등록으로 구분할 수 있습니다.
+
+시스템 브로드캐스트는 OS가 배터리 부족, 부팅 완료, 시간 변경 같은 시스템 이벤트를 앱에 전달하는 것이고, 커스텀 브로드캐스트는 앱이 직접 커스텀 action을 정의해서 앱 내부나 앱 간 이벤트를 전달하는 방식입니다.
 
