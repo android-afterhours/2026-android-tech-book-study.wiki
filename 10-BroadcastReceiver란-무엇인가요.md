@@ -44,23 +44,109 @@
 ### 앱 내부 브로드캐스트 
 
 ```kotlin 
+object AppBroadcastAction {
+    const val ACTION_LOGOUT = "com.example.myapp.ACTION_LOGOUT"
+    const val EXTRA_REASON = "extra_reason"
+}
+```
 
+```kotlin 
+val intent = Intent(AppBroadcastAction.ACTION_LOGOUT).apply {
+    setPackage(packageName) // 내 앱으로만 제한
+    putExtra(AppBroadcastAction.EXTRA_REASON, "token_expired")
+}
+sendBroadcast(intent)
+```
+
+```kotlin
+class MainActivity : AppCompatActivity() {
+
+    private val logoutReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != AppBroadcastAction.ACTION_LOGOUT) return
+
+            val reason = intent.getStringExtra(AppBroadcastAction.EXTRA_REASON)
+
+            Log.d("LogoutReceiver", "로그아웃 이벤트 수신: $reason")
+
+            // 예: 로그인 화면 이동, 토큰 삭제 등
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        val filter = IntentFilter(AppBroadcastAction.ACTION_LOGOUT)
+
+        ContextCompat.registerReceiver(
+            this,
+            logoutReceiver,
+            filter,
+            ContextCompat.RECEIVER_NOT_EXPORTED // 다른 앱에서 보낸 브로드캐스트는 받을 수 없음
+        )
+    }
+
+    override fun onStop() {
+        unregisterReceiver(logoutReceiver)
+        super.onStop()
+    }
+}
 ```
 
 ### 앱 간 브로드캐스트 
 
+**보내는 앱** 
+
 ```kotlin 
+object PartnerBroadcastAction {
+    const val ACTION_REWARD_COMPLETE =
+        "com.example.receiver.action.REWARD_COMPLETE"
+
+    const val EXTRA_REWARD_ID = "extra_reward_id"
+    const val EXTRA_POINT = "extra_point"
+}
+```
+
+```kotlin
+val intent = Intent(PartnerBroadcastAction.ACTION_REWARD_COMPLETE).apply {
+    // 받는 앱 패키지명
+    setPackage("com.example.receiver")
+    putExtra(PartnerBroadcastAction.EXTRA_REWARD_ID, "reward_123")
+    putExtra(PartnerBroadcastAction.EXTRA_POINT, 100)
+}
+
+sendBroadcast(intent)
+```
+
+**받는 앱** 
+
+```kotlin 
+object ExternalBroadcastAction {
+    const val ACTION_REWARD_COMPLETE =
+        "com.example.receiver.action.REWARD_COMPLETE"
+
+    const val EXTRA_REWARD_ID = "extra_reward_id"
+    const val EXTRA_POINT = "extra_point"
+}
+```
+
+```
+```
 
 ```
 
 # 브로드캐스트 리시버 등록 방법 
 
-1. **매니페스트 파일을 통한 정적 등록**: 앱이 실행 중이지 않을 때도 처리해야 하는 이벤트에 사용
+## 매니페스트 파일을 통한 정적 등록
+
+앱이 실행 중이지 않을 때도 처리해야 하는 이벤트에 사용
 
 ```kotlin 
 ```
 
-2. **코드를 통한 동적 등록**: 앱이 활성 상태이거나 특정 상태일 때만 처리해야 하는 이벤트에 사용 
+## 코드를 통한 동적 등록
+
+앱이 활성 상태이거나 특정 상태일 때만 처리해야 하는 이벤트에 사용 
 
 ```kotlin 
 ```
