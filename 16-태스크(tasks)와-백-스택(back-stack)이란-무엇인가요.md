@@ -15,30 +15,4 @@ singleTask | 태스크 내 인스턴스 1개만 유지. 존재하면 맨 앞으�
 singleInstance | singleTask + 자기만의 독립 태스크. 그 태스크엔 다른 Activity가 절대 못 들어옴.
 
 
-<p><strong>singleTask vs singleInstance</strong> (자주 나오는 질문):</p>
-<ul>
-<li>둘 다 인스턴스는 1개.</li>
-<li>차이는 <strong>태스크 공유 여부.</strong> singleTask는 같은 태스크에 다른 Activity가 쌓일 수 있지만, singleInstance는 단독 태스크에 격리된다.</li>
-</ul>
-<hr>
-<h2>인텐트 플래그</h2>
-<ul>
-<li><strong><code>FLAG_ACTIVITY_NEW_TASK</code></strong> — 새 태스크에서 시작 / 이미 있으면 맨 앞으로.</li>
-<li><strong><code>FLAG_ACTIVITY_CLEAR_TOP</code></strong> — 백 스택에 이미 있으면, <strong>그 위 Activity 전부 제거</strong> 후 기존 인스턴스가 처리.</li>
-<li><strong><code>FLAG_ACTIVITY_SINGLE_TOP</code></strong> — 맨 위에 있으면 새 인스턴스 안 만듦 (보통 다른 플래그와 조합).</li>
-<li><strong><code>FLAG_ACTIVITY_NO_HISTORY</code></strong> — 백 스택에 안 쌓임 → 떠나면 사라짐.</li>
-</ul>
-<hr>
-<h2>예제</h2>
-<pre><code class="language-kotlin">val intent = Intent(this, SecondActivity::class.java).apply {
-    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-}
-startActivity(intent)
-</code></pre>
-<p><code>NEW_TASK + CLEAR_TOP</code> 조합: 스택에 <code>SecondActivity</code>가 없으면 새 태스크에서 시작, 있으면 그 위를 전부 비우고 시작.</p>
-<hr>
-<h2>실전 질문</h2>
-<ul>
-<li><strong>Q)</strong> singleTask와 singleInstance의 차이 + 각각 언제 쓰나?</li>
-<li><strong>Q)</strong> 런치 모드 각 타입이 태스크/백 스택 동작에 미치는 영향은?</li>
-</ul></body></html>
+<p>핵심 포인트: standard·singleTop은 <strong>현재 태스크 안에서 인스턴스 개수</strong>를 다루는 모드이고, singleTask·singleInstance는 <strong>태스크 자체의 구성과 격리</strong>까지 바꾸는 모드다.</p></body></html>
