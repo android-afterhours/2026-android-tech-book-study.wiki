@@ -1,64 +1,58 @@
-<html><head></head><body><h1>Q) 17. Bundle의 사용 목적에 대해서 설명해 주세요.</h1>
-<p><strong>Bundle</strong>은 컴포넌트(Activity·Fragment·Service) 간에 데이터를 전달하는 <strong>키–값 구조</strong>다. 키는 String, 값은 기본 타입 / <code>Serializable</code> / <code>Parcelable</code> / 또 다른 Bundle이 될 수 있다. OS가 직렬화해서 다루기 쉽도록 설계돼 있어, <strong>작은 용량의 데이터</strong> 전달에 적합하다.</p>
-<h2>알아둘 점</h2>
-<ul>
-<li><strong>대용량 데이터는 부적합.</strong> TransactionTooLargeException이 날 수 있어, 큰 데이터는 ID만 넘기고 실제 데이터는 DB/저장소에서 다시 조회하는 식으로 처리한다.</li>
-<li><code>Intent.putExtra()</code>, Fragment의 <code>arguments</code>는 내부적으로 모두 <strong>Bundle에 패키징</strong>된다. 즉 우리가 직접 Bundle을 안 만들어도 뒤에서 Bundle이 쓰이고 있다.</li>
-<li>객체를 담을 땐 <code>Serializable</code>보다 <strong><code>Parcelable</code>이 안드로이드에 최적화돼 성능상 유리</strong>하다.</li>
-</ul>
-<h2>주요 사용 사례</h2>
-
-사례 | 방법
--- | --
-Activity 간 전달 | Intent의 extra에 담아 전달
-Fragment 간 전달 | setArguments() / getArguments()
-상태 저장·복원 | onSaveInstanceState() / onRestoreInstanceState() (구성 변경 대응)
-Service에 전달 | start/bind 시 데이터 운반
-
-
-<h2>예제</h2>
-<pre><code class="language-kotlin">// Activity 간 전달
-val intent = Intent(this, ActivityB::class.java).apply {
-    putExtra("user_name", "John Doe")
-    putExtra("user_age", 25)
-}
-startActivity(intent)
-
-// 수신
-val name = intent.getStringExtra("user_name")
-val age = intent.getIntExtra("user_age", -1)
-</code></pre>
-<pre><code class="language-kotlin">// Fragment 간 전달
-val fragment = MyFragment().apply {
-    arguments = Bundle().apply {
-        putString("user_name", "Jane Doe")
-        putInt("user_age", 30)
-    }
-}
-
-// 수신
-val name = arguments?.getString("user_name")
-val age = arguments?.getInt("user_age")
-</code></pre>
-<pre><code class="language-kotlin">// 상태 저장·복원 (화면 회전 등 구성 변경 대응)
+**Bundle**은 Activity·Fragment·Service 같은 컴포넌트 간에 데이터를 전달하는 **키-값 쌍(key-value) 데이터 구조**입니다. 앱 내에서 **작은 용량의 데이터를 효율적으로** 주고받도록 설계되었으며, 안드로이드 OS가 쉽게 관리·전송할 수 있는 형태로 데이터를 직렬화합니다.
+ 
+## 주요 사용 사례
+ 
+| 사례 | 방법 |
+|---|---|
+| **Activity 간 데이터 전달** | 새 Activity를 시작할 때 `Intent`에 Bundle을 담아 전달 |
+| **Fragment 간 데이터 전달** | `setArguments()` / `getArguments()`로 Bundle을 넘김 |
+| **인스턴스 상태 저장·복원** | `onSaveInstanceState()` / `onRestoreInstanceState()`에서 구성 변경 중 임시 UI 상태를 저장·복원 |
+| **Service에 데이터 전달** | Service 시작·바인딩 시 Bundle로 데이터 운반 |
+ 
+## 작동 방식
+ 
+- 데이터를 **키-값 구조로 직렬화**하여 저장·전송합니다.
+- **키**는 문자열(String)입니다.
+- **값**으로는 기본 타입(primitive), `Serializable`, `Parcelable` 객체, 또는 또 다른 `Bundle`을 담을 수 있습니다.
+---
+ 
+## 실전 질문
+ 
+**Q) 구성 변경 중 `onSaveInstanceState()`는 UI 상태를 보존하기 위해 Bundle을 어떻게 활용하며, Bundle에 어떤 유형의 데이터를 담을 수 있나요?**
+ 
+### Bundle을 어떻게 활용하나
+ 
+화면 회전 같은 **구성 변경(configuration change)** 이 일어나면 Activity·Fragment는 **destroy 후 재생성**됩니다. 이때 메모리상의 인스턴스 값은 사라지므로, 그대로 두면 UI 상태가 초기화됩니다.
+ 
+이를 막기 위해 시스템은 재생성 직전에 `onSaveInstanceState(Bundle outState)`를 호출합니다. 개발자는 이 콜백에서 **보존할 UI 상태를 `outState` Bundle에 키-값으로 저장**합니다.
+ 
+```kotlin
 override fun onSaveInstanceState(outState: Bundle) {
     super.onSaveInstanceState(outState)
     outState.putString("user_input", editText.text.toString())
+    outState.putInt("scroll_position", scrollPosition)
 }
-
-override fun onRestoreInstanceState(savedInstanceState: Bundle) {
-    super.onRestoreInstanceState(savedInstanceState)
-    editText.setText(savedInstanceState.getString("user_input"))
+```
+ 
+저장된 Bundle은 재생성 후 **`onCreate(savedInstanceState)`** 또는 **`onRestoreInstanceState(savedInstanceState)`** 의 파라미터로 다시 전달됩니다. 여기서 값을 꺼내 UI를 복원합니다.
+ 
+```kotlin
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    savedInstanceState?.let {
+        editText.setText(it.getString("user_input"))
+        scrollPosition = it.getInt("scroll_position")
+    }
 }
-</code></pre>
-<h2>실전 질문</h2>
-<p><strong>Q) 구성 변경 중 <code>onSaveInstanceState()</code>는 UI 상태를 보존하기 위해 Bundle을 어떻게 활용하며, Bundle에 어떤 유형의 데이터를 담을 수 있나요?</strong></p>
-<p>화면 회전 같은 <strong>구성 변경 시 Activity가 파괴 후 재생성</strong>되는데, 이때 <code>onSaveInstanceState(outState: Bundle)</code>에서 임시 UI 상태를 outState Bundle에 담아두면 시스템이 보관했다가, 재생성 시 <code>onCreate()</code> 또는 <code>onRestoreInstanceState()</code>로 그 Bundle을 다시 넘겨준다. 여기서 값을 꺼내 UI를 복원한다.</p>
-<p>담을 수 있는 데이터 유형:</p>
-<ul>
-<li><strong>기본 타입</strong> (Int, String, Boolean 등)</li>
-<li><strong><code>Serializable</code></strong> 객체</li>
-<li><strong><code>Parcelable</code></strong> 객체 (안드로이드 최적화, 권장)</li>
-<li><strong>또 다른 Bundle</strong></li>
-</ul>
-<p>주의: 이 Bundle은 <strong>일시적 UI 상태 보존용</strong>이지 영구 저장 수단이 아니다. 용량도 작아야 하므로, 영속 데이터는 DB나 DataStore 등에 따로 저장한다.</p></body></html>
+```
+ 
+### 어떤 데이터를 담을 수 있나
+ 
+- **기본 타입**: `Int`, `Long`, `Float`, `Double`, `Boolean`, `String`, `CharSequence` 및 그 배열
+- **`Parcelable` 객체** (안드로이드에서 권장 — 더 빠름)
+- **`Serializable` 객체** (가능하지만 리플렉션 기반이라 상대적으로 느림)
+- **또 다른 `Bundle`** (중첩 가능)
+### 주의할 점
+ 
+- `onSaveInstanceState`의 Bundle은 **소량의 임시 UI 상태**를 위한 것입니다. 비트맵, 대용량 리스트 같은 무거운 데이터를 넣으면 `TransactionTooLargeException`이 발생할 수 있습니다.
+- 영구 저장이나 대용량 데이터는 Bundle이 아니라 `ViewModel`, DB, `DataStore` 등을 사용해야 합니다. (Bundle은 어디까지나 "재생성 시 잠깐 살려두는" 용도)
