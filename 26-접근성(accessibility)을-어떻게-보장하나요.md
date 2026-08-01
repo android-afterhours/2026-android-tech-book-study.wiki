@@ -25,6 +25,10 @@
 
 ### 콘텐츠 설명
 
+<img width="200" alt="image" src="https://github.com/user-attachments/assets/1adf92e6-398b-415f-8d3c-e3b717aed0e2" />
+
+<img width="200" alt="image" src="https://github.com/user-attachments/assets/5a0f4690-c28c-4195-af26-5b40b1b67f75" />
+
 <img width="200" alt="image" src="https://github.com/user-attachments/assets/39c3f124-77db-4667-95d5-7e81d87578c6" />
 
 <img width="500" alt="image" src="https://github.com/user-attachments/assets/e54ad7f3-c4f0-405f-bab9-c5197cd5fa5c" />
@@ -42,6 +46,12 @@
 ### 색상 대비
 
 <img width="200" alt="image" src="https://github.com/user-attachments/assets/d276237b-2ada-4ca7-9332-75531ca198e1" />
+
+### 커스텀뷰 설정
+
+<img width="200" alt="image" src="https://github.com/user-attachments/assets/54e31489-8589-42b8-a032-3defedcac1bd" />
+
+<img width="200" alt="image" src="https://github.com/user-attachments/assets/69e0a179-3319-4b8e-ae46-b9c621bfd1d1" />
 
 ---
 
