@@ -7,6 +7,7 @@
 ## 🤔 관련 질문
 
 - [APK와 AAB의 서명 키 관리 방식의 차이를 설명해주세요](https://github.com/android-afterhours/2026-android-tech-book-study/issues/124)
+- [Play Feature Delivery에 대해서 설명해주세요!](https://github.com/android-afterhours/2026-android-tech-book-study/issues/125)
 
 ---
 
