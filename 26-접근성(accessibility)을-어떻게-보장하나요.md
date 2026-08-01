@@ -21,6 +21,28 @@
 - 커스텀 뷰는 `AccessibilityDelegate`로 역할, 상태, 액션 노출
 - 접근성 테스트 시 TalkBack·Accessibility Scanner·Layout Inspector 도구 사용
 
+## 보조 자료
+
+### 콘텐츠 설명
+
+<img width="200" alt="image" src="https://github.com/user-attachments/assets/39c3f124-77db-4667-95d5-7e81d87578c6" />
+
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/e54ad7f3-c4f0-405f-bab9-c5197cd5fa5c" />
+
+### 동적 글꼴
+
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/0e9209b0-3b2b-4c67-aa63-ed850f09b6f9" />
+
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/3e229cc7-696c-4305-98ae-320baf6e7d12" />
+
+### 키보드 탐색
+
+<img width="372" alt="image" src="https://github.com/user-attachments/assets/378968e2-4bef-4e66-96be-30919217e4be" />
+
+### 색상 대비
+
+<img width="200" alt="image" src="https://github.com/user-attachments/assets/d276237b-2ada-4ca7-9332-75531ca198e1" />
+
 ---
 
 ## 🤔 관련 질문
