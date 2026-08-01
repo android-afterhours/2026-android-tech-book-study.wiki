@@ -23,35 +23,7 @@
 
 ## 보조 자료
 
-### 콘텐츠 설명
-
-<img width="200" alt="image" src="https://github.com/user-attachments/assets/1adf92e6-398b-415f-8d3c-e3b717aed0e2" />
-
-<img width="200" alt="image" src="https://github.com/user-attachments/assets/5a0f4690-c28c-4195-af26-5b40b1b67f75" />
-
-<img width="200" alt="image" src="https://github.com/user-attachments/assets/39c3f124-77db-4667-95d5-7e81d87578c6" />
-
-<img width="500" alt="image" src="https://github.com/user-attachments/assets/e54ad7f3-c4f0-405f-bab9-c5197cd5fa5c" />
-
-### 동적 글꼴
-
-<img width="500" alt="image" src="https://github.com/user-attachments/assets/0e9209b0-3b2b-4c67-aa63-ed850f09b6f9" />
-
-<img width="500" alt="image" src="https://github.com/user-attachments/assets/3e229cc7-696c-4305-98ae-320baf6e7d12" />
-
-### 키보드 탐색
-
-<img width="372" alt="image" src="https://github.com/user-attachments/assets/378968e2-4bef-4e66-96be-30919217e4be" />
-
-### 색상 대비
-
-<img width="200" alt="image" src="https://github.com/user-attachments/assets/d276237b-2ada-4ca7-9332-75531ca198e1" />
-
-### 커스텀뷰 설정
-
-<img width="200" alt="image" src="https://github.com/user-attachments/assets/54e31489-8589-42b8-a032-3defedcac1bd" />
-
-<img width="200" alt="image" src="https://github.com/user-attachments/assets/69e0a179-3319-4b8e-ae46-b9c621bfd1d1" />
+- [접근성 앱 샘플 테스트](https://github.com/android-afterhours/2026-android-tech-book-study/blob/main/AndroidManifestInterView/27/%EC%A0%91%EA%B7%BC%EC%84%B1_%EC%83%98%ED%94%8C_%EC%95%B1_%ED%85%8C%EC%8A%A4%ED%8A%B8.md)
 
 ---
 
