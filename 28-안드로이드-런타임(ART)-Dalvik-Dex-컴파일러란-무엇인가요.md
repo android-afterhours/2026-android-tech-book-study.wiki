@@ -48,6 +48,7 @@ AOT는 미리 기계어로 변환해두고 JIT는 실행 직전에 변환하므�
 
 ## 🤔 관련 질문
 
+- [가비지 컬렉션](https://github.com/android-afterhours/2026-android-tech-book-study/issues/120)
 - [Dalvik 주요 특징](https://github.com/android-afterhours/2026-android-tech-book-study/issues/123)
 
 ## 🔗 관련 링크
