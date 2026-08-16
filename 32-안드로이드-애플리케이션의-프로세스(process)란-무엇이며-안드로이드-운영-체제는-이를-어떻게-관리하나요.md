@@ -1,47 +1,4 @@
 <h1>Q32</h1>
-<blockquote>
-<p>안드로이드 애플리케이션의 프로세스란 무엇이며, 안드로이드 운영 체제는 이를 어떻게 관리하나요?</p>
-</blockquote>
-<hr>
-<h3>1. 프로세스 = 앱의 실행 환경</h3>
-<p>안드로이드 앱은 각자 <strong>격리된 리눅스 프로세스</strong>에서 실행되며, 프로세스마다 <strong>고유 UID</strong>와 <strong>독립된 ART 인스턴스</strong>를 가집니다. 이 격리가 보안·메모리 관리·내결함성의 토대입니다.</p>
-<p><strong>프로세스가 만들어지는 과정 — Zygote fork</strong></p>
-<p>교재는 “<code>fork()</code>로 새 프로세스를 만든다”고 설명하지만, 정확히는 <strong>아무 것도 없는 상태에서 새로 만드는 것이 아니라 Zygote를 복제</strong>합니다.</p>
-<pre><code>init
- └─ Zygote (부팅 시 생성)
-      ├─ 프레임워크 클래스·리소스를 미리 로드해 둔 상태
-      │
-      ├─ fork() → com.example.app        (앱 A 프로세스)
-      ├─ fork() → com.example.other      (앱 B 프로세스)
-      └─ fork() → com.example.app:remote (같은 앱의 별도 프로세스)
-</code></pre>
-<p>Zygote는 부팅 시 안드로이드 프레임워크 클래스와 공용 리소스를 미리 로드해 둡니다. 앱 실행 시 이 Zygote를 fork하면 <strong>copy-on-write</strong> 로 그 메모리를 공유하므로, 프로세스마다 프레임워크를 처음부터 로드할 필요가 없습니다. 앱 시작이 빠른 이유이자, 프로세스를 하나 더 만들어도 “프레임워크 몫”은 중복되지 않는 이유입니다.</p>
-<p><strong>보안 경계</strong></p>
-<ul>
-<li>앱마다 <strong>고유 UID</strong> 할당 → 파일 시스템·권한이 UID 단위로 분리</li>
-<li>SELinux 정책이 추가로 프로세스 간 접근을 통제</li>
-<li>다른 앱 데이터 접근은 <strong>명시적으로 노출된 통로</strong>(ContentProvider, exported 컴포넌트, 권한)로만 가능</li>
-</ul>
-<hr>
-<h3>2. 프로세스와 스레드는 다른 개념</h3>
-<p>공식 문서는 <em>“기본적으로 동일한 애플리케이션의 모든 구성요소는 동일한 프로세스와 스레드(메인 스레드)에서 실행됩니다”</em> 라고 명시합니다. 그리고 곧이어 <em>“시스템은 구성요소 인스턴스마다 별도 스레드를 만들지 않습니다”</em> 라고 못박습니다. (<a href="https://developer.android.com/guide/components/processes-and-threads?hl=ko">프로세스 및 스레드</a>)</p>
-
-구분 | 프로세스 | 스레드
--- | -- | --
-메모리 | 완전 분리 (주소 공간 별개) | 공유
-객체 공유 | 불가 — 싱글턴·static 필드가 프로세스마다 별개 | 가능
-통신 방법 | IPC (Binder, AIDL, Messenger, ContentProvider) | 직접 참조
-생성 비용 | 높음 (fork + 초기화) | 낮음
-
-
-<p>여기서 파생되는 세 가지 공통 성질이 “주요 컴포넌트”라는 지위의 실체입니다.</p>
-<ol>
-<li><strong>Manifest 등록이 필수</strong> — 시스템이 존재를 알아야 띄울 수 있기 때문</li>
-<li><strong><code>android:process</code>로 프로세스를 지정할 수 있음</strong> — 시스템의 프로세스 관리 단위이기 때문</li>
-<li><strong>생명주기를 시스템이 호출함</strong> — 앱 코드가 아니라 OS가 진입점을 잡고 콜백을 부름</li>
-</ol>
-<hr>
-<!-- notionvc: c6f04f6e-9b75-4bba-b698-42eaf9924bcb --># Q32
 
 > 안드로이드 애플리케이션의 프로세스란 무엇이며, 안드로이드 운영 체제는 이를 어떻게 관리하나요?
 > 
