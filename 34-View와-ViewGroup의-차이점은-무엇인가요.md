@@ -105,6 +105,97 @@ class ProgressView(context: Context) : View(context) {
 
 >Q) View 생명주기는 Activity 생명주기와 어떻게 다르며, 효율적인 UI 렌더링을 위해 둘다 이해하는 것이 왜 중요한가요? 
 
+### Activity 생명주기
+
+Activity는 사용자가 화면을 보고 있는지, 백그라운드로 갔는지, 종료됐는지 등을 관리합니다.
+
+```
+onCreate()
+   ↓
+onStart()
+   ↓
+onResume()
+   ↓
+사용자와 상호작용
+   ↓
+onPause()
+   ↓
+onStop()
+   ↓
+onDestroy()
+```
+
+예를 들어 카메라, 센서, 네트워크 수집처럼 화면이 보일 때만 필요한 작업을 Activity 생명주기에 맞춰 시작하거나 중단할 수 있습니다.
+
+```kotlin 
+override fun onStart() {
+    super.onStart()
+    startObserving()
+}
+
+override fun onStop() {
+    stopObserving()
+    super.onStop()
+}
+```
+
+### View의 생명주기 
+
+View는 Activity 내부에서 실제 화면을 구성하고 렌더링합니다.
+
+```
+View 생성
+   ↓
+onAttachedToWindow()
+   ↓
+onMeasure()
+   ↓
+onLayout()
+   ↓
+onDraw()
+   ↓
+화면에 표시
+   ↓
+onDetachedFromWindow()
+```
+
+특히 렌더링 과정에서는 보통 다음 세 단계가 중요합니다.
+
+* onMeasure() : View의 크기를 결정
+* onLayout() : View의 위치를 결정
+* onDraw() : 실제 화면에 그림
+
+그리고 상태 변화에 따라 이 과정은 한 번만 실행되는 것이 아니라 반복될 수 있습니다.
+
+* requestLayout(): measure/layout 재요청 
+* invalidate(): draw 재요청 
+
+### 왜 둘다 이해하는 게 중요할까? 
+
+둘의 생명주기를 잘못 연결하면 **불필요한 렌더링, 메모리 누수, 잘못된 시점의 View 접근** 같은 문제가 발생할 수 있습니다.
+
+예를 들어 Activity.onCreate() 시점에는 View가 생성되어 있더라도 아직 실제 크기가 결정되지 않았을 수 있습니다.
+
+```kotlin 
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    println(view.width) // 0일 수 있음
+}
+```
+
+따라서 View의 실제 크기가 필요하면 레이아웃이 완료된 이후에 접근해야 합니다.
+
+```kotlin 
+view.doOnLayout {
+    val width = it.width
+}
+```
+
+또 다른 예로 Custom View에서 단순히 색상만 바뀌었는데 `requestLayout()`을 계속 호출하면, 필요하지 않은 measure → layout 과정까지 발생할 수 있습니다.
+
+반대로 View의 크기가 바뀌는데 `invalidate()`만 호출하면 새로운 크기를 다시 계산하지 않기 때문에 원하는 레이아웃이 만들어지지 않을 수 있습니다.
+
 # 관련 추가 질문 
 
 - [[Q34] 뷰 렌더링 시간을 증가시키는 요소](https://github.com/android-afterhours/2026-android-tech-book-study/issues/135)
