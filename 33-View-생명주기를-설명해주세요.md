@@ -48,15 +48,53 @@ onTouchEvent, onClick 같은 메서드는 이러한 이벤트를 처리하고 �
 
 # 실전 질문 
 
+## 뷰의 생명주기 및 메모리 누수 
+
 >Q) 이미지 로딩이나 애니메이션 설정과 같이 비용이 많이 드는 기능을 포함하는 커스텀 View를 만든다고 가정해 봅시다. <br>
 View 생명주기의 어느 시점에 이러한 리소스 및 기능을 초기화 해야 하며, 메모리 누수를 어떻게 방지할 수 있나요? 
 
-=> 이미지 로딩이나 애니메이션처럼 View가 화면에 붙어 있는 동안 필요한 작업은 onAttachedToWindow()에서 시작하고, onDetachedFromWindow()에서 반드시 취소하거나 해제합니다. 특히 Animator, Coroutine, Listener, Callback 등이 View나 Context를 계속 참조하면 메모리 누수가 발생할 수 있기 때문에 detach 시점에 정리해야 합니다. 또한 onMeasure, onLayout, onDraw는 반복 호출될 수 있으므로 비용이 큰 초기화 작업을 수행하지 않는 것이 좋습니다.
+=> 이미지 로딩이나 애니메이션처럼 View가 화면에 붙어 있는 동안 필요한 작업은 `onAttachedToWindow()`에서 시작하고, `onDetachedFromWindow()`에서 반드시 취소하거나 해제합니다. 
+
+특히 Animator, Coroutine, Listener, Callback 등이 View나 Context를 계속 참조하면 메모리 누수가 발생할 수 있기 때문에 detach 시점에 정리해야 합니다. 
+
+또한 `onMeasure`, `onLayout`, `onDraw`는 반복 호출될 수 있으므로 비용이 큰 초기화 작업을 수행하지 않는 것이 좋습니다.
+
+## 뷰의 렌더링 성능 최적화 
 
 >Q) 어플리케이션에 성능 문제가 발생하는 동적으로 생성된 View를 포함하는 복잡한 레이아웃이 있습니다. <br>
 적절한 응답성을 유지하면서 렌더링 효율성을 향상시키기 위해 onMeasure(), onLayout() 메서드를 어떻게 최적화 할 수 있을까요? 
 
-=> 
+=> `onMeasure()`와 `onLayout()`은 레이아웃 변경 시 반복 호출될 수 있으므로 **내부 연산과 호출 횟수를 최소화**하는 것이 중요합니다.
+
+### 1. onMeasure() 최적화
+
+부모가 전달한 `MeasureSpec`을 활용해 불필요한 측정을 줄입니다. 예를 들어 `EXACTLY`라면 부모가 이미 크기를 결정한 상태이기 때문에 추가 계산을 최소화할 수 있습니다.
+
+📌 `MeasureSpec`은 **부모가 자식 View에 전달하는 크기 제약 조건**입니다.
+
+* `EXACTLY`: 지정된 크기 사용
+* `AT_MOST`: 지정된 크기 이하에서 결정
+* `UNSPECIFIED`: 크기 제한 없음
+
+추가로 다음을 고려할 수 있습니다.
+
+* `GONE` View는 측정하지 않기
+* 동일한 View를 불필요하게 여러 번 `measure()`하지 않기
+* 객체 생성이나 이미지 처리 등 무거운 작업 피하기
+* 반복되는 크기 계산은 가능한 경우 재사용하기
+
+### 2. onLayout() 최적화
+
+이미 계산된 `measuredWidth`, `measuredHeight`를 사용해 **자식 View의 위치 결정에만 집중**하고, 복잡한 계산이나 객체 생성을 피합니다.
+
+### 3. 레이아웃 재계산 최소화
+
+불필요한 `requestLayout()` 호출을 줄여 requestLayout() → measure → layout 과정이 과도하게 발생하지 않도록 합니다.
+
+동적으로 생성되는 View가 많다면 직접 모든 View를 생성하기보다 **RecyclerView처럼 View를 재사용하는 구조**를 사용하는 것이 효과적입니다.
+
+RecyclerView는 화면에 필요한 View만 생성하고, 화면 밖으로 나간 View를 재사용하기 때문에 **반복적인 View 생성·XML inflate 비용과 객체 할당을 줄여 메모리 사용량 및 GC 부담을 낮출 수 있습니다.**
+또한 동시에 View hierarchy에 존재하는 View 수가 적어져 **measure/layout을 수행해야 하는 대상도 줄어들기 때문에 렌더링 성능이 향상됩니다.**
 
 # 관련 추가 질문 
 
