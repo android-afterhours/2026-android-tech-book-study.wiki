@@ -46,6 +46,18 @@ onTouchEvent, onClick 같은 메서드는 이러한 이벤트를 처리하고 �
   - View의 **크기나 위치를 다시 계산**해야 한다고 시스템에 요청하는 함수입니다.
   - measure → layout 과정이 다시 수행되고, 필요하면 이후 draw도 발생합니다.
 
+# 참고: View ktx 확장함수 
+
+아래 함수들은 `androidx.core.view`에서 제공하는 View KTX 확장 함수입니다. 핵심은 “View가 특정 생명주기/렌더링 시점에 도달했을 때 코드를 실행”하기 위한 헬퍼라는 점입니다.
+
+| 함수 | 실행 시점 | 주로 사용하는 경우 |
+|---|---|---|
+| `doOnAttach` | View가 Window에 attach될 때 | Window 의존 작업 시작 |
+| `doOnDetach` | View가 Window에서 detach될 때 | 리소스/리스너 정리 |
+| `doOnLayout` | View가 이미 layout된 상태면 즉시, 아니면 다음 layout 후 | `width`, `height`가 필요한 작업 |
+| `doOnNextLayout` | 다음 layout이 완료된 후 | 다음 레이아웃 변경 결과가 필요할 때 |
+| `doOnPreDraw` | 다음 `draw` 직전 | 최종 크기/위치가 확정된 뒤 그리기 직전 작업 |
+
 # 실전 질문 
 
 ## 뷰의 생명주기 및 메모리 누수 
