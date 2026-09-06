@@ -59,7 +59,43 @@ errorMessage.text = "네트워크 연결을 확인해주세요."
 
 >Q) ViewStub이 인플레이션 될 때 어떤 일이 발생하며, 레이아웃 성능 및 메모리 사용량 측면에서 뷰 계층 구조에 어떤 영향을 미치나요? 
 
+`ViewStub`이 인플레이션되면, `ViewStub` 자신은 부모 `ViewGroup`에서 제거되고 `android:layout`에 지정된 실제 레이아웃이 그 자리를 대체합니다.
 
+```text
+inflate 전
+Parent
+ ├─ View
+ ├─ ViewStub
+ └─ View
+```
+
+```text
+inflate 후
+Parent
+ ├─ View
+ ├─ 실제로 inflate된 레이아웃
+ │   ├─ TextView
+ │   └─ Button
+ └─ View
+```
+
+성능과 메모리 측면에서는 다음과 같습니다.
+
+* **inflate 전**
+  * 실제 레이아웃의 View 객체를 생성하지 않음
+  * 해당 View들의 `measure/layout/draw` 비용도 없음
+  * 초기 렌더링 시간과 메모리 사용량을 줄일 수 있음
+* **inflate 시점**
+  * XML을 파싱하고 실제 View 객체를 생성하므로 일시적인 inflate 비용이 발생함
+  * 이후부터는 일반 View와 동일하게 뷰 계층에 포함됨
+* **inflate 후**
+  * 생성된 View들이 `measure → layout → draw` 대상이 됨
+  * 그만큼 메모리와 렌더링 비용도 발생함
+  * `ViewStub` 자체는 뷰 계층에서 사라짐
+
+따라서 `ViewStub`은 **에러 화면, 추가 옵션, 특정 조건에서만 보여주는 UI처럼 자주 사용되지 않는 레이아웃의 생성 비용을 필요할 때까지 미루는 최적화 방법**이라고 볼 수 있습니다.
+
+핵심은 **비용을 없애는 것이 아니라, 초기 렌더링 시점의 비용을 필요한 시점까지 지연시키는 것**입니다.
 
 # 관련 추가 질문 
 
