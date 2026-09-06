@@ -2,12 +2,40 @@
 
 <img width="650" src="https://github.com/user-attachments/assets/a3ace841-8778-44e7-821d-ece4a973768a" />
 
-1. **뷰 생성** (onAttachedToWindow)
-2. **Layout 단계** (onMeasure, onLayout)
-3. **Drawing 단계** (onDraw)
-4. **Event 처리** (onTouchEvent, onClick)
-5. **View 분리** (onDetachedFromWindow)
-6. **뷰 소멸** 
+### 1. **뷰 생성** (onAttachedToWindow)
+
+View가 하드코딩 방식으로 인스턴스화 되거나 XML 레이아웃에서 인플레이션 되는 단계입니다. 리스너 설정 및 데이터 바인딩과 같은 초기 설정 작업이 여기서 수행됩니다. 
+
+onAttachedToWindow 메서드는 View가 뷰모 뷰에 추가되고 화면 렌더링 준비를 마쳤을 때 호출됩니다. 
+
+### 2. **Layout 단계** (onMeasure, onLayout)
+
+View의 크기와 위치를 측정하는 단계입니다. 
+
+- onMeasure(): 레이아웃 매개변수와 부모 제약 조건에 따라 View의 너비와 높이를 결정합니다. 
+- onLayout(): View를 부모 내에 배치하여 화면에 표시될 위치를 최종 결정합니다. 
+
+### 3. **Drawing 단계** (onDraw)
+
+크기와 위치가 최종 결정된 후 onDraw 메서드는 텍스트, 이미지 같은 뷰의 내용을 Canvas에 렌더링 합니다. 
+
+커스텀 View는 해당 메서드를 재정의하여 커스텀 드로잉 로직을 구현할 수 있습니다. 
+
+### 4. **Event 처리** (onTouchEvent, onClick)
+
+뷰에 대한 터치 이벤트, 클릭, 제스처 같은 사용자 상호 작용을 처리합니다. 
+
+onTouchEvent, onClick 같은 메서드는 이러한 이벤트를 처리하고 사용자 입력에 대한 뷰의 응답을 정의합니다. 
+
+### 5. **View 분리** (onDetachedFromWindow)
+
+뷰가 화면과 부모 ViewGroup에서 제거될 때 (가령, 액티비티 또는 프래그먼트가 소멸 중일 때), onDetachedFromWindow 메서드가 호출됩니다. 
+
+이 단계는 리소스를 정리하거나 리스너를 분리하는 데 이상적입니다. 
+
+### 6. **뷰 소멸** 
+
+뷰가 더 이상 사용되지 않으면 가비지 컬렉션됩니다. 개발자는 메모리 누수를 방지하고 성능을 최적화 하기 위해, 이벤트 리스너나 백그라운드 작업 같은 모든 리소스가 적절하게 해제되었는지 확인해야 합니다. 
 
 # 실전 질문 
 
