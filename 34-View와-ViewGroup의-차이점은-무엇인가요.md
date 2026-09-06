@@ -196,6 +196,8 @@ view.doOnLayout {
 
 반대로 View의 크기가 바뀌는데 `invalidate()`만 호출하면 새로운 크기를 다시 계산하지 않기 때문에 원하는 레이아웃이 만들어지지 않을 수 있습니다.
 
+따라서, 효율적인 UI를 만들려면 **Activity 생명주기로 작업의 시작·중단 시점을 관리하고, View 생명주기로 측정·배치·그리기 시점을 관리**해야 합니다.
+
 # 관련 추가 질문 
 
 - [[Q34] 뷰 렌더링 시간을 증가시키는 요소](https://github.com/android-afterhours/2026-android-tech-book-study/issues/135)
