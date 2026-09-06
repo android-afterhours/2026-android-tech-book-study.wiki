@@ -99,6 +99,6 @@ RecyclerView는 화면에 필요한 View만 생성하고, 화면 밖으로 나�
 # 관련 추가 질문 
 
 - [[Q33] onMeasure() 과 onLayout() 의 차이](https://github.com/android-afterhours/2026-android-tech-book-study/issues/130)
+- [[Q33] 리사이클러뷰 아이템 뷰의 생명주기](https://github.com/android-afterhours/2026-android-tech-book-study/issues/134)
 - [[Q33] Android View 시스템에서 클릭 이벤트는 어떻게 전파되나요?](https://github.com/android-afterhours/2026-android-tech-book-study/issues/136)
 - [[Q33] findViewTreeLifecycleOwner()이 null을 반환할 때 대응](https://github.com/android-afterhours/2026-android-tech-book-study/issues/129)
-- [[Q33] 리사이클러뷰 아이템 뷰의 생명주기](https://github.com/android-afterhours/2026-android-tech-book-study/issues/134)
