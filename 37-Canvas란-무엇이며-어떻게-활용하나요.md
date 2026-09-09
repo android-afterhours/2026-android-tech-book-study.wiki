@@ -60,4 +60,80 @@ class CircleView @JvmOverloads constructor(
 >Q) AndroidX 라이브러리에서 지원하지 않는 복잡한 모양이나 UI 요소를 렌더링 하는 커스텀 뷰를 어떻게 만들 수 있을까요?<br>
 예를 들어, 화면에 로딩중 상태를 표현하는 커스텀 스피너를 직접 그린다면, 어떤 Canvas 메서드와 API를 활용할 수 있을까요?
 
-=> 
+전체 흐름은 **ValueAnimator로 startAngle 변경 → invalidate() → onDraw() 재호출 → drawArc()를 다른 각도에서 그리는 과정**을 반복해서 
+스피너가 회전하는 것처럼 보이게 하는 것입니다. 
+
+```kotlin
+class LoadingSpinnerView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null
+) : View(context, attrs) {
+
+    // 스피너 원호를 그릴 때 사용할 Paint
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.BLUE             // 원호 색상
+        style = Paint.Style.STROKE     // 내부를 채우지 않고 선만 그림
+        strokeWidth = 12f              // 선 두께
+        strokeCap = Paint.Cap.ROUND    // 원호 양 끝을 둥글게 처리
+    }
+
+    // 원호가 시작되는 각도
+    private var startAngle = 0f
+
+    // 0도 → 360도까지 값을 계속 변경하는 애니메이터
+    private val animator = ValueAnimator.ofFloat(0f, 360f).apply {
+        duration = 1000 // 한 바퀴 회전하는 데 1초
+
+        // 무한 반복
+        repeatCount = ValueAnimator.INFINITE
+
+        addUpdateListener { animation ->
+            // 현재 애니메이션 값을 시작 각도로 사용
+            startAngle = animation.animatedValue as Float
+
+            // View를 다시 그리도록 요청
+            // → 이후 onDraw()가 다시 호출됨
+            invalidate()
+        }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+
+        // View 가장자리에 원호가 붙지 않도록 여백 설정
+        val padding = 20f
+
+        // 원호가 그려질 영역
+        val rect = RectF(
+            padding,
+            padding,
+            width - padding,
+            height - padding
+        )
+
+        // 전체 360도 중 270도만 그려
+        // 일부가 비어 있는 로딩 스피너 모양 생성
+        canvas.drawArc(
+            rect,
+            startAngle, // 원호 시작 각도
+            270f,       // 시작점부터 270도까지 그림
+            false,      // 원의 중심과 연결하지 않음
+            paint
+        )
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+
+        // View가 화면에 표시되면 애니메이션 시작
+        animator.start()
+    }
+
+    override fun onDetachedFromWindow() {
+        // View가 화면에서 제거되면 애니메이션 종료
+        animator.cancel()
+
+        super.onDetachedFromWindow()
+    }
+}
+```
