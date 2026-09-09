@@ -123,6 +123,50 @@ class CircleView @JvmOverloads constructor(
 
 # 실전 질문 
 
->Q) XML 레이아웃에서 이전 버전과의 호환성을 보장하면서 커스텀 뷰에 커스텀 속성을 효율적으로 적용하려면 어떻게 해야 하나요? 
+>Q) XML 레이아웃에서 **이전 버전과의 호환성을 보장**하면서 커스텀 뷰에 커스텀 속성을 효율적으로 적용하려면 어떻게 해야 하나요? 
 
-=> 
+### **AppCompat / AndroidX Compat API 사용**
+
+* Android OS 버전마다 다른 UI 동작이나 API 차이를 AndroidX가 내부에서 보완해줍니다.
+* `AppCompatTextView`, `ViewCompat`, `ContextCompat`, `DrawableCompat` 등이 대표적입니다.
+* 가능한 경우 최신 플랫폼 API를 직접 쓰기보다 Compat API를 사용하면 버전 분기 코드를 줄일 수 있습니다.
+* AndroidX가 현재 OS 버전에 맞는 구현을 선택해주기 때문에 유지보수도 쉬워집니다.
+
+### **API 레벨 분기**
+
+* 특정 API가 일정 Android 버전 이상에서만 제공된다면 `Build.VERSION.SDK_INT`로 분기합니다.
+* 최신 OS에서는 새로운 API를 사용하고, 구버전에서는 기존 방식이나 대체 로직을 적용합니다.
+* 이를 통해 구버전에서 존재하지 않는 API 호출로 인한 크래시를 방지할 수 있습니다.
+
+```kotlin
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    // 최신 API 사용
+} else {
+    // 구버전 대응
+}
+```
+
+### **버전별 리소스 분리**
+
+* Resource Qualifier를 이용해 Android OS 버전에 따라 서로 다른 리소스를 적용할 수 있습니다.
+* 예를 들어 공통 리소스는 `values/`, Android 31 이상 전용 리소스는 `values-v31/`에 정의합니다.
+* 별도의 버전 분기 코드 없이 Android가 현재 OS에 맞는 리소스를 자동으로 선택합니다.
+
+```text
+res/values/styles.xml
+res/values-v31/styles.xml
+```
+
+### **지원되지 않는 기능에는 fallback 제공**
+
+* Compat API로도 동일한 기능을 제공할 수 없다면 구버전용 대체 동작을 직접 준비해야 합니다.
+* 최신 OS에서는 새로운 기능을 사용하고, 구버전에서는 단순한 UI나 기존 방식으로 대체합니다.
+* 모든 버전에서 완전히 동일한 기능을 제공하기보다 **최소한 정상적으로 사용할 수 있도록 보장하는 것**이 목적입니다.
+
+```kotlin
+if (supportsFeature) {
+    showNewFeature()
+} else {
+    showLegacyUI()
+}
+```
