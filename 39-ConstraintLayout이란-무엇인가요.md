@@ -152,8 +152,6 @@ binding.loadingGroup.isVisible = state is Loading
   - **학습 곡선**: `0dp`, 체인, 배리어 개념을 이해해야 제대로 활용할 수 있습니다.
   - **XML이 장황해집니다**: 뷰마다 제약 속성이 여러 줄 추가됩니다.
 
-자주 겪는 문제로는 제약 누락으로 뷰가 좌상단에 붙는 경우, 해당 방향 제약이 없어 마진이 먹지 않는 경우, 제약 대상을 GONE 처리해 레이아웃이 무너지는 경우(`layout_goneMarginTop`으로 해결)가 있습니다.
-
 # 실전 질문
 
 >Q) ConstraintLayout은 중첩된 LinearLayout 및 RelativeLayout과 비교하여 성능을 어떻게 향상시키나요? ConstraintLayout 사용이 더 효율적인 시나리오를 말씀해주세요.
