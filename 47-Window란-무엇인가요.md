@@ -55,3 +55,5 @@ Q) 단순한 레이아웃을 가진 Activity가 화면에 표시될 때 몇 개�
 - Toast: Android 11+부터 텍스트 토스트는 SystemUI가 그리는 시스템 소유 윈도우               
 
 # 관련 추가 질문
+
+- [[Q47] Window 구조](https://github.com/android-afterhours/2026-android-tech-book-study/issues/146)
