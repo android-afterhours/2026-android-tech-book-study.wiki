@@ -1,6 +1,6 @@
 ## Q52. DataBinding의 동작 원리
 
-**요약**
+### **요약**
 
 | 항목 | 내용 |
 |---|---|
@@ -11,7 +11,7 @@
 | 장점 | 보일러플레이트 감소, 실시간 UI 반영, 부분적인 선언형 UI, UI와 로직 분리 |
 | 단점 | ViewBinding보다 런타임 오버헤드가 큼, 작은 프로젝트에는 과한 복잡도, 러닝 커브 (+ 보충: kapt 종속으로 빌드 비용 증가, 디버깅 어려움) |
 
-**findViewById vs ViewBinding vs DataBinding**
+### **findViewById vs ViewBinding vs DataBinding**
 
 | | findViewById | ViewBinding | DataBinding |
 |---|---|---|---|
@@ -24,7 +24,7 @@
 | 생성 내용 | – | 뷰 참조 필드 + `inflate`/`bind` | 뷰 참조 + `executeBindings()`, `BR` 클래스 등 |
 | 비용 | 반복 호출 시 탐색 비용 | 가벼움 | 상대적으로 무거움 |
 
-**부분적인 선언형 UI란?**
+### **부분적인 선언형 UI란?**
 
 | | 명령형 | DataBinding (부분 선언형) | Compose (완전 선언형) |
 |---|---|---|---|
@@ -34,7 +34,7 @@
 
 → 레이아웃 구조는 고정되어 있고, 그 안의 값만 상태에 묶을 수 있어서 "부분적"입니다.
 
-**코드 생성 방식 (보충)**
+### **코드 생성 방식 (보충)**
 
 어노테이션 프로세싱은 컴파일할 때 소스 코드를 읽어서 새 코드를 생성하는 단계입니다.
 
@@ -50,14 +50,14 @@
 - DataBinding은 KSP 지원 계획이 없고, 구글도 신규 사용을 권장하지 않습니다. 그래서 해당 모듈에서는 kapt를 제거할 수 없습니다.
 - Compose는 kapt/KSP가 모두 불필요해서, DataBinding을 Compose로 옮기면 kapt를 제거할 수 있습니다. 단, Hilt 등 다른 kapt 의존성도 KSP로 옮겨야 합니다.
 
-**실전 질문**
+### **실전 질문**
 
 | Q | A |
 |---|---|
 | DataBinding과 ViewBinding의 차이와 선택 기준은? | 핵심 차이는 상태 구독과 UI 갱신을 코드에 둘지, XML에 둘지입니다. XML로 옮기면 코드는 줄지만 빌드 비용(kapt)과 디버깅 난이도가 올라갑니다. |
 | MVVM에서 DataBinding의 역할은? | XML이 ViewModel의 상태를 직접 구독하게 연결해서 UI 갱신 코드를 없앱니다. 다만 필수는 아니고, ViewBinding에 코드에서 `observe`/`collect`하는 방식도 흔합니다. |
 
-**출처**
+### **출처**
 - [Data Binding](https://developer.android.com/topic/libraries/data-binding)
 - [Generated binding classes](https://developer.android.com/topic/libraries/data-binding/generated-binding)
 - [View binding](https://developer.android.com/topic/libraries/view-binding)
