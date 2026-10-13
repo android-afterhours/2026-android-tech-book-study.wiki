@@ -25,28 +25,4 @@ val sideMenu: View?     // 일부 구성에만 있음 → nullable
 
 → 컴파일 타임에 정확한 타입으로 필드를 생성하고, 일부 구성에만 있는 뷰는 nullable로 만들어 캐스팅 오류와 NPE를 런타임이 아닌 컴파일 단계에서 막습니다.
 
-## 기타 질문
-
-| 질문 | 한 줄 답변 |
-|---|---|
-| Fragment에서 ViewBinding을 쓸 때 주의할 점은? | Fragment는 뷰보다 오래 살기 때문에 `onDestroyView()`에서 `_binding = null`로 해제해야 메모리 누수를 막을 수 있음 |
-| 바인딩 클래스는 언제, 어떻게 생성되나? | 빌드 시 AGP가 생성하고, 어노테이션 프로세싱이 없어서 빌드가 빠름 |
-| findViewById와 성능 차이는? | ViewBinding은 `inflate` 시점에 한 번만 찾아 필드에 캐싱하므로 반복 탐색 비용이 없음 |
-
-```kotlin
-// Fragment 패턴
-private var _binding: FragmentMainBinding? = null
-private val binding get() = _binding!!
-
-override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, s: Bundle?): View {
-    _binding = FragmentMainBinding.inflate(inflater, container, false)
-    return binding.root
-}
-
-override fun onDestroyView() {
-    super.onDestroyView()
-    _binding = null
-}
-```
-
 출처: [View binding | Android Developers](https://developer.android.com/topic/libraries/view-binding)
