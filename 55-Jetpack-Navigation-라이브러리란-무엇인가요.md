@@ -45,7 +45,7 @@ navController.navigate(R.id.action_home_to_details)
 
 ---
 
-### 2. 내부 구조 — 백스택의 실체는 "화면"이 아니라 "엔트리"다
+### 2. 내부 구조 — 백스택에는 화면이 아니라 NavBackStackEntry가 쌓인다
 
 면접에서 변별력이 생기는 지점은 **백스택에 무엇이 쌓이는가**입니다.
 
@@ -87,7 +87,7 @@ navController.navigate(R.id.action_home_to_details)
 
 </aside>
 
-### 4. NavOptions — 쌓는 방식을 바꾸는 네 가지 스위치
+### 4. NavOptions — popUpTo · launchSingleTop · saveState · restoreState
 
 ```kotlin
 navController.navigate(route) {
@@ -112,7 +112,7 @@ navController.navigate(route) {
 | 같은 탭을 연타하면 같은 화면이 여러 장 쌓임 | `launchSingleTop` 없음 |
 | 탭에 돌아오면 스크롤·입력·ViewModel이 초기화되고 네트워크를 다시 호출 | `saveState`/`restoreState` 없음 |
 
-### 5. `popBackStack()` vs `navigateUp()` — 딥링크에서 갈린다
+### 5. `popBackStack()` vs `navigateUp()` — 딥링크 진입 시 동작이 다르다
 
 ```kotlin
 // androidx.navigation.NavController (요약)
@@ -166,7 +166,7 @@ findNavController().navigate(action)
 class DetailsFragment : Fragment() {
     private val args: DetailsFragmentArgs by navArgs()
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val id: Int = args.itemId                                     // 캐스팅·null 체크 없음
+        val id: Int = args.itemId        // 키·타입·누락 검사는 생성된 fromBundle() 이 수행. 내 코드에는 캐스팅·null 체크가 남지 않음
     }
 }
 ```
@@ -181,7 +181,7 @@ class DetailsFragment : Fragment() {
 
 지원 타입은 `integer`, `long`, `float`, `boolean`, `string`, `reference`와 `Parcelable`, `Serializable`, `Enum`, 그 배열입니다. **한계**는 XML 그래프·Fragment 전용이라 Compose에서는 쓸 수 없고, 코드 생성이라 빌드 시간이 늘어난다는 점입니다.
 
-### 7. Compose·Kotlin DSL — Navigation 2.8의 타입 안전 route
+### 7. Compose·Kotlin DSL — Navigation 2.8 type-safe navigation (`@Serializable` route)
 
 Compose에서는 오랫동안 `"details/{itemId}"` 같은 **문자열 route**가 유일한 수단이었습니다. 인자가 늘수록 문자열 조립·파싱 코드가 증식하고, 오타는 런타임에만 발견되며, 복합 객체는 JSON 직렬화를 거쳐야 했습니다. Navigation 2.8.0부터 `@Serializable` 객체 자체가 route가 됩니다.
 
@@ -218,7 +218,7 @@ class DetailsViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
 ---
 
-### 8. Navigation 3 — 백스택의 소유권이 바뀐다
+### 8. Navigation 3 — 백스택을 개발자가 직접 소유한다
 
 2026년 9월 1.2.0 안정화된 Navigation 3는 Compose 전용 재설계입니다. Navigation 2가 deprecated 된 것은 아니고 마이그레이션 가이드가 별도로 제공됩니다. 모든 차이는 한 문장에서 나옵니다. **Nav2는 NavController가 숨겨 둔 route 리스트를 메서드로 조작하고, Nav3는 개발자가 직접 소유한 `SnapshotStateList<NavKey>`를 add/remove 한다.**
 
@@ -227,9 +227,36 @@ class DetailsViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 | `NavHost(controller, start)` | `NavDisplay(backStack, onBack, entryProvider)` | 렌더러만 제공, 상태는 외부 주입 |
 | 문자열 route + `navArgument` | `@Serializable` `NavKey` 객체 | 인자가 필드, 컴파일 타임 검증 |
 | `popBackStack()` / `navigateUp()` | `backStack.removeLastOrNull()` | 리스트 연산으로 통합 |
-| `popUpTo + saveState + restoreState + launchSingleTop` | 탭별 백스택을 따로 들면 끝 | BottomNav 보일러플레이트 소멸 |
+| `popUpTo + saveState + restoreState + launchSingleTop` | 탭마다 `NavBackStack`을 하나씩 들고, 선택된 탭의 리스트를 `NavDisplay`에 넘김 (아래 설명) | BottomNav 보일러플레이트 소멸 |
 | 중첩 `navigation()` DSL | 없음. 동일 리스트 + `SceneStrategy` | 그래프 개념 제거 |
 | 엔트리별 ViewModelStore 자동 | `rememberViewModelStoreNavEntryDecorator()` (기본 포함) | 같은 개념, 조립이 명시적 |
+
+**BottomNav가 왜 단순해지는가**
+
+Nav2의 세트는 "탭을 떠날 때 그 탭의 엔트리들을 pop 하되 상태는 보관했다가, 돌아올 때 복원한다"를 NavController 내부에 부탁하는 옵션들입니다. Nav3에서는 백스택이 개발자가 들고 있는 리스트이므로, **탭을 떠나도 그 탭의 리스트를 버리지 않고 그냥 들고 있으면** 보관·복원이 필요 없습니다.
+
+```kotlin
+val homeStack   = rememberNavBackStack(HomeKey)        // 탭마다 리스트 하나씩. rememberSaveable 기반이라 회전·프로세스 종료에도 복원
+val myPageStack = rememberNavBackStack(MyPageKey)
+var currentTab by rememberSaveable { mutableStateOf(Tab.Home) }
+val activeStack = if (currentTab == Tab.Home) homeStack else myPageStack
+
+Scaffold(bottomBar = { BottomBar(currentTab) { currentTab = it } }) { padding ->
+    NavDisplay(
+        backStack = activeStack,                       // 탭 전환 = 넘기는 리스트를 바꾸는 것
+        onBack = { activeStack.removeLastOrNull() },
+        entryProvider = entryProvider { /* ... */ },
+    )
+}
+```
+
+| Nav2 옵션 | Nav3에서 대응하는 것 |
+| --- | --- |
+| `popUpTo(start) { saveState = true }` + `restoreState = true` | 탭별 리스트를 계속 들고 있으므로 불필요. 엔트리별 `ViewModelStore`·`rememberSaveable`은 기본 `NavEntryDecorator`가 엔트리 단위로 유지 |
+| `launchSingleTop = true` | `if (backStack.lastOrNull() != key) backStack.add(key)` 한 줄 |
+| `popUpTo(x) { inclusive = true }` | 리스트에서 `x` 이후를 직접 제거 (`removeAll` / `subList(...).clear()`) |
+
+대신 "탭 안에서 뒤로가기가 바닥에 닿으면 홈 탭으로 갈지 앱을 종료할지", "같은 탭을 다시 누르면 루트로 돌아갈지" 같은 정책은 Nav2가 옵션으로 흡수하던 것을 **개발자가 리스트 조작으로 직접 정해야** 합니다. 코드는 줄지만 결정은 늘어납니다.
 
 `rememberNavBackStack()`이 내부적으로 `rememberSaveable`을 쓰기 때문에 `NavKey`는 `@Serializable`이어야 프로세스 종료 후 백스택이 복원됩니다. 2.8의 `@Serializable` route 정의는 Nav3의 `NavKey`로 그대로 재사용할 수 있어, **2.8 타입 안전 route 전환이 Nav3 마이그레이션의 첫 단계**가 됩니다.
 
@@ -255,7 +282,7 @@ val pendingIntent = NavDeepLinkBuilder(context)
 
 ---
 
-### 10. 중첩 그래프와 ViewModel 스코프 — 흐름 단위로 상태를 묶기
+### 10. 중첩 그래프와 ViewModel 스코프
 
 ```kotlin
 // Kotlin DSL (Fragment / Compose 공통 개념)
@@ -278,7 +305,7 @@ NavHost(navController, startDestination = Home) {
 | `by navGraphViewModels(R.id.checkout_graph)` / `hiltNavGraphViewModels(R.id.checkout_graph)` | 그래프 엔트리 | **그래프가 백스택에서 빠질 때** |
 | `by activityViewModels()` | Activity | Activity `finish()` |
 
-"결제 3단계"처럼 여러 화면이 하나의 상태를 공유하고 흐름이 끝나면 버려져야 한다면 그래프 스코프가 맞습니다. `activityViewModels()`로 올리면 흐름이 끝나도 상태가 남아 다음 진입 때 **이전 입력값이 그대로 보이는** 버그가 됩니다. 같은 클래스라도 **소유자가 다르면 다른 인스턴스**이므로, 공유가 안 될 때는 "어느 소유자에게 요청했는가"부터 확인합니다.
+**화면 여러 개가 순서대로 이어지면서 같은 입력 상태를 공유하고, 흐름을 빠져나가면 그 상태를 버려야 하는 경우**에는 그래프 스코프가 맞습니다. `activityViewModels()`로 올리면 흐름이 끝나도 상태가 남아 다음 진입 때 **이전 입력값이 그대로 보이는** 버그가 됩니다. 같은 클래스라도 **소유자가 다르면 다른 인스턴스**이므로, 공유가 안 될 때는 "어느 소유자에게 요청했는가"부터 확인합니다.
 
 **`NavHostFragment`와 `FragmentManager`**: `FragmentNavigator`는 전환을 `replace(containerId, fragment, entry.id)`로 수행하고 **`addToBackStack(entry.id)`로 Fragment 백스택에도 같은 id로 기록**합니다(Navigation 2.4+). 즉 Nav 백스택과 FragmentManager 백스택이 `NavBackStackEntry.id`로 1:1 대응하며, `saveState`/`restoreState`는 내부적으로 `FragmentManager.saveBackStack(id)` / `restoreBackStack(id)`로 구현됩니다. 뒤로가기 순서는 Nav가 결정하고, Fragment의 뷰 상태 보존은 FragmentManager의 저장 상태 메커니즘을 그대로 씁니다.
 
