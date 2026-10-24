@@ -86,7 +86,7 @@ SingletonComponent
 
 ---
 
-### 3. 무엇이 사라지고 무엇이 생기는가
+### 3. Dagger 대비 Hilt에서 달라지는 것
 
 ```kotlin
 // Hilt — 컴포넌트 정의·생성·inject 호출이 전부 사라진다
@@ -115,9 +115,30 @@ class MainViewModel @Inject constructor(private val repo: UserRepository) : View
 | **테스트** | 테스트용 컴포넌트를 별도 설계 | `@HiltAndroidTest`, `@UninstallModules`, `@BindValue`, `@TestInstallIn` |
 | **유연성** | 컴포넌트 수·계층·프로세서 적용 범위 자유 | 고정 계층. 커스텀은 `@DefineComponent`로 제한적 |
 
-**장점**은 요약하면 네 가지입니다. ① 보일러플레이트 제거(컴포넌트·팩토리·inject 호출), ② 표준화된 컴포넌트·스코프로 팀 간 DI 구조가 같아짐, ③ ViewModel·Compose·Navigation·WorkManager와의 통합, ④ Dagger의 **컴파일 타임 검증은 그대로** 유지. 러닝 커브가 Dagger보다 훨씬 낮으면서 안전성은 잃지 않습니다.
+**장점**은 요약하면 네 가지입니다. 
+1. 보일러플레이트 제거(컴포넌트·팩토리·inject 호출)
+2. 표준화된 컴포넌트·스코프로 팀 간 DI 구조가 같아짐 
+3. ViewModel·Compose·Navigation·WorkManager와의 통합
+4. Dagger의 **컴파일 타임 검증은 그대로** 유지. 러닝 커브가 Dagger보다 훨씬 낮으면서 안전성은 잃지 않습니다.
 
-**제약**도 알아야 합니다. 단일 컴포넌트 트리라서 모듈별로 annotation processor 적용 범위를 제한할 수 없고(Block이 Hilt 대신 Anvil을 유지한 이유), 컴포넌트 계층이 고정이며, 안드로이드 전용이라 KMP에서는 쓸 수 없습니다(Koin이 대안). 빌드 시간은 Dagger와 마찬가지로 코드 생성 비용이 있습니다.
+
+그에 반에 한계는 다음과 같습니다.
+
+1. 모듈별로 annotation processor 적용 범위를 제한할 수 없다
+
+Hilt는 모든 Gradle 모듈의 @InstallIn 모듈·@AndroidEntryPoint를 app 모듈에서 하나의 컴포넌트 트리로 합쳐서 생성합니다. 그래서 Hilt 코드가 있는 모든 Gradle 모듈에 Hilt 프로세서(kapt/ksp)를 걸어야 하고, Gradle 플러그인이 그 결과를 전부 모읍니다. 순수 Dagger는 "컴포넌트가 있는 모듈 몇 개에만 프로세서를 걸고 나머지 모듈은 프로세서 없이" 구성할 수 있습니다. 책에 인용된 Block(Square)이 Anvil을 유지한 이유가 이것입니다. 모듈이 수천 개라 프로세서를 몇 곳에만 제한해 빌드 시간을 줄이고 있었는데, Hilt로 가면 그 제한이 불가능해집니다.
+
+2. 컴포넌트 계층이 고정이다
+
+Hilt는 SingletonComponent → ActivityRetainedComponent → ActivityComponent → FragmentComponent … 8개가 정해져 있습니다. "로그인한 동안만 사는 컴포넌트"처럼 Application과 Activity 사이에 수명을 하나 끼워 넣는 설계가 순수 Dagger에서는 서브컴포넌트로 자유롭지만, Hilt에서는 @DefineComponent로 기존 컴포넌트의 자식으로만 추가할 수 있고 Android 클래스에 주입하는 용도로는 못 씁니다.
+
+3. 안드로이드 전용이라 KMP에서 못 쓴다
+
+Hilt가 생성하는 코드는 Application·Activity 같은 Android 클래스에 묶여 있고, Dagger 자체도 Java annotation processor라 JVM에서만 돕니다. iOS 타깃이 있는 Kotlin Multiplatform 공용 모듈에는 넣을 수 없어서 순수 Kotlin인 Koin을 씁니다.
+
+4. 빌드 시간
+
+Hilt도 Dagger처럼 컴파일 때 코드를 생성하므로, 런타임에 해결하는 Koin보다 빌드가 느립니다. Hilt라서 더 느린 게 아니라 Dagger 계열 공통 비용입니다.
 
 <aside>
 💡
@@ -135,7 +156,7 @@ class MainViewModel @Inject constructor(private val repo: UserRepository) : View
 
 ---
 
-### 4. 생성물이 다르다 — 메서드 호출 vs 타입 별칭
+### 4. @Provides와 @Binds는 생성되는 코드가 다르다
 
 ```kotlin
 @Module @InstallIn(SingletonComponent::class)
@@ -182,9 +203,9 @@ abstract class RepositoryModule {
 
 ---
 
-### 5. 스코핑의 실체 — 컴포넌트 필드에 캐시된 `DoubleCheck`
+### 5. 스코프의 동작 원리 — 스코프된 바인딩은 컴포넌트 인스턴스당 한 번만 생성된다
 
-Hilt의 기본은 **unscoped**입니다. 요청할 때마다 `Factory.get()`이 호출되어 **새 인스턴스**가 만들어집니다. 스코프 어노테이션을 붙이면 생성된 컴포넌트 구현체 안에서 그 바인딩의 `Provider`가 `DoubleCheck`로 감싸집니다.
+Hilt의 기본은 **unscoped**입니다. 요청할 때마다 `Factory.get()`이 호출되어 **새 인스턴스**가 만들어집니다. 스코프 어노테이션을 붙이면 생성된 컴포넌트 구현체가 그 바인딩의 `Provider`를 **필드로 보관**하고, `DoubleCheck`라는 래퍼로 감싸 첫 호출 결과를 저장해 둡니다. 이후 요청은 저장된 인스턴스를 돌려받습니다.
 
 ```java
 // dagger.internal.DoubleCheck (요약) — 스코프된 바인딩의 Provider
@@ -209,9 +230,9 @@ public final class DoubleCheck<T> implements Provider<T>, Lazy<T> {
 private Provider<Retrofit> provideRetrofitProvider = DoubleCheck.provider(NetworkModule_ProvideRetrofitFactory.create());
 ```
 
-따라서 **스코프 = "이 바인딩을 어느 컴포넌트 인스턴스의 필드에 캐시할 것인가"** 이고, **인스턴스의 수명 = 그 컴포넌트 인스턴스의 수명**입니다. 어노테이션이 마법을 부리는 것이 아니라, 컴포넌트 객체가 살아 있는 동안 같은 필드를 돌려주는 것뿐입니다. 바인딩의 스코프와 모듈의 `@InstallIn` 컴포넌트가 맞지 않으면 컴파일 에러가 납니다.
+따라서 스코프 어노테이션은 런타임에 동작하는 장치가 아니라, 컴파일 때 "이 바인딩의 Provider를 어느 컴포넌트 구현체의 필드에 둘지"를 정하는 표시입니다. 인스턴스가 하나로 유지되는 이유는 그 컴포넌트 객체가 살아 있는 동안 같은 필드를 돌려주기 때문이고, 그래서 인스턴스의 수명 = 그 컴포넌트 인스턴스의 수명입니다. 바인딩의 스코프와 모듈의 @InstallIn 컴포넌트가 맞지 않으면 컴파일 에러가 납니다.
 
-### 6. 컴포넌트 수명표 — 스코프 어노테이션이 가리키는 것
+### 6. 컴포넌트별 생성·소멸 시점과 스코프 어노테이션
 
 | 컴포넌트 | 스코프 | 생성 | 소멸 |
 | --- | --- | --- | --- |
@@ -223,7 +244,7 @@ private Provider<Retrofit> provideRetrofitProvider = DoubleCheck.provider(Networ
 | `ViewComponent` / `ViewWithFragmentComponent` | `@ViewScoped` | `View#super()` | View 소멸 |
 | `ServiceComponent` | `@ServiceScoped` | `Service#onCreate()` | `Service#onDestroy()` |
 
-### 7. 세 스코프의 수명을 "누가 컴포넌트를 들고 있는가"로 설명하기
+### 7. @Singleton · @ActivityScoped · @ActivityRetainedScoped · @ViewModelScoped의 수명 관리
 
 | 스코프 | 컴포넌트 인스턴스를 보관하는 곳 | 회전 시 | 다른 Activity와 공유 | 다른 ViewModel과 공유 |
 | --- | --- | --- | --- | --- |
@@ -279,7 +300,7 @@ private Provider<Retrofit> provideRetrofitProvider = DoubleCheck.provider(Networ
 
 ---
 
-### 10. 자주 쓰는 고급 요소
+### 10. 함께 자주 나오는 Dagger / Hilt 기능
 
 **`@Qualifier` — 같은 타입의 바인딩 구분**
 
@@ -314,31 +335,6 @@ val analytics = EntryPointAccessors.fromApplication(context, AnalyticsEntryPoint
 | `Lazy<T>` | 첫 호출에 생성, 이후 같은 인스턴스 | 무거운 의존성을 **쓸 때까지 미루기** (스코프와 무관하게 Lazy 자체가 캐시) |
 | `Provider<T>` | 호출마다 바인딩 규칙대로 (unscoped면 새 인스턴스) | 매번 새 객체가 필요하거나, 순환 참조를 끊을 때 |
 
-**Multibinding — 플러그인식 등록**
-
-```kotlin
-@Binds @IntoSet abstract fun bindLogInterceptor(impl: LogInterceptor): Interceptor   // Set<Interceptor>로 주입
-@Binds @IntoMap @StringKey("home") abstract fun bindHome(impl: HomeHandler): DeepLinkHandler  // Map<String, DeepLinkHandler>
-```
-
-모듈이 늘어나도 소비자 코드를 고치지 않고 `Set`/`Map`에 항목이 추가됩니다. 인터셉터 목록, 딥링크 핸들러, Analytics 트래커 묶음에 전형적으로 씁니다.
-
-**`@AssistedInject` — 런타임 인자가 섞인 생성자**
-
-```kotlin
-@HiltViewModel(assistedFactory = DetailViewModel.Factory::class)
-class DetailViewModel @AssistedInject constructor(
-    private val repo: Repo,                 // Hilt가 주입
-    @Assisted private val itemId: Long,     // 호출자가 전달
-) : ViewModel() {
-    @AssistedFactory interface Factory { fun create(itemId: Long): DetailViewModel }
-}
-
-// Compose
-val vm = hiltViewModel<DetailViewModel, DetailViewModel.Factory>(creationCallback = { it.create(itemId) })
-```
-
-`SavedStateHandle`로 받을 수 없는 비직렬화 인자나, 호출 지점에서 결정되는 값을 ViewModel·Worker에 넘길 때 씁니다(Hilt 2.49+).
 
 **테스트 — 바인딩 교체**
 
@@ -363,3 +359,9 @@ val vm = hiltViewModel<DetailViewModel, DetailViewModel.Factory>(creationCallbac
 - [Hilt 테스트 — Android Developers](https://developer.android.com/training/dependency-injection/hilt-testing)
 - [Multibindings — dagger.dev](https://dagger.dev/dev-guide/multibindings)
 - [Assisted Injection — dagger.dev](https://dagger.dev/dev-guide/assisted-injection)
+
+### 관련 이슈
+- [[Q56] Dagger 성능 추가 설명 요청](https://github.com/android-afterhours/2026-android-tech-book-study/issues/156)
+- [[Q54] Dagger 어노테이션에 기존 Java 스펙을 활용한 이유](https://github.com/android-afterhours/2026-android-tech-book-study/issues/157)
+- [[Q56] 서비스 로케이터 패턴](https://github.com/android-afterhours/2026-android-tech-book-study/issues/158)
+
