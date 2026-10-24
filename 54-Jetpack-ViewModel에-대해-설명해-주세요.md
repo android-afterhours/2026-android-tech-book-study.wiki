@@ -61,7 +61,7 @@ public open class ViewModelStore {
 }
 ```
 
-기본 키는 `"androidx.lifecycle.ViewModelProvider.DefaultKey:" + 클래스 canonicalName`입니다. 그래서 **같은 소유자에게 같은 클래스를 요청하면 항상 같은 인스턴스**가 나오고, 한 화면에 같은 타입을 두 개 두려면 키를 직접 지정해야 합니다.
+기본 키는 `"androidx.lifecycle.ViewModelProvider.DefaultKey:" + 클래스 canonicalName`입니다. 그래서 **같은 소유자에게 같은 클래스를 요청하면 항상 같은 인스턴스**가 나옵니다. `activityViewModels()`로 두 Fragment가 하나의 ViewModel을 공유하는 것도 이 규칙 때문입니다. 둘 다 Activity의 Store에 같은 키로 조회하므로 같은 인스턴스를 받습니다(실전 ② §4). 반대로 한 소유자 안에 같은 타입의 ViewModel을 두 개 두려면 `ViewModelProvider(owner)["second", VM::class.java]`나 Compose의 `hiltViewModel(key = "second")`처럼 키를 직접 지정해야 합니다.
 
 **(2) `ComponentActivity` — `onRetainNonConfigurationInstance()`로 Store를 통째로 넘긴다**
 
@@ -133,7 +133,7 @@ public ViewModelStore getViewModelStore() {
 - ViewModel은 2절 (2)처럼 **객체 참조를 그대로 다음 Activity에 넘깁니다.** 직렬화가 없으니 빠르고 어떤 타입이든 담지만, 프로세스가 죽으면 메모리와 함께 사라집니다.
 - `onSaveInstanceState()`는 **Bundle을 시스템 서버(ActivityManager)에 보내 둡니다.** 앱 프로세스가 메모리 부족으로 죽어도 시스템이 들고 있다가 `onCreate(savedInstanceState)`로 돌려줍니다. 대신 Parcelable로 직렬화 가능한 작은 데이터만 가능합니다.
 
-**`SavedStateHandle` — 두 경로를 ViewModel 안에서 잇는 다리**
+**`SavedStateHandle` — ViewModel 안에서 저장 상태(Bundle)에 접근하는 API**
 
 ```kotlin
 class SearchViewModel(private val savedStateHandle: SavedStateHandle) : ViewModel() {
@@ -212,7 +212,7 @@ class DetailFragment : Fragment() {
 <aside>
 ⚠️
 
-**`activityViewModels()` 남용 주의.** Activity 수명 전체 동안 메모리를 점유하고, 화면 흐름이 끝나도 상태가 남아 다음 진입 시 **이전 상태가 그대로 보이는 버그**가 생깁니다. "결제 3단계"처럼 흐름 단위로 공유해야 한다면 `navGraphViewModels()`로 중첩 그래프에 스코프를 묶는 것이 맞습니다. 흐름이 끝나 그래프가 백스택에서 빠지면 자동으로 `onCleared()` 됩니다.
+**`activityViewModels()` 남용 주의.** Activity 수명 전체 동안 메모리를 점유하고, 화면 흐름이 끝나도 상태가 남아 다음 진입 시 **이전 상태가 그대로 보이는 버그**가 생깁니다. 여러 화면이 하나의 흐름 동안만 상태를 공유해야 한다면 `navGraphViewModels()`로 중첩 그래프에 스코프를 묶습니다. 흐름이 끝나 그래프가 백스택에서 빠지면 자동으로 `onCleared()` 됩니다.
 
 </aside>
 
@@ -277,7 +277,7 @@ Jetpack ViewModel을 상속했다고 MVVM이 되는 것은 아닙니다. MVVM의
 <aside>
 💡
 
-**자주 걸리는 금기 3가지**: ① Activity·View·Context를 필드로 보관하지 않는다 (회전 후 죽은 Activity를 붙잡아 누수. Application이 필요하면 `AndroidViewModel`). ② ViewModel이 다른 ViewModel을 참조하지 않는다. ③ 생성자에 Fragment 인자를 직접 넣지 않고 `SavedStateHandle`로 받는다.
+**ViewModel에서 하지 말아야 할 것 3가지**: ① Activity·View·Context를 필드로 보관하지 않는다 (회전 후 죽은 Activity를 붙잡아 누수. Application이 필요하면 `AndroidViewModel`). ② ViewModel이 다른 ViewModel을 참조하지 않는다. ③ 생성자에 Fragment 인자를 직접 넣지 않고 `SavedStateHandle`로 받는다.
 
 </aside>
 
@@ -349,3 +349,9 @@ class HomeViewModel(repo: Repo) : ViewModel() {
 - [ComponentActivity.kt 소스 — androidx](https://github.com/androidx/androidx/blob/androidx-main/activity/activity/src/main/java/androidx/activity/ComponentActivity.kt)
 - [FragmentManagerViewModel.java 소스 — androidx](https://github.com/androidx/androidx/blob/androidx-main/fragment/fragment/src/main/java/androidx/fragment/app/FragmentManagerViewModel.java)
 - [ViewModel 팩토리와 CreationExtras — Android Developers](https://developer.android.com/topic/libraries/architecture/viewmodel/viewmodel-factories)
+
+### 관련 질문 
+
+- [[Q54] 비정상 종료에서 ViewModel의 onCleared() 함수](https://github.com/android-afterhours/2026-android-tech-book-study/issues/154)
+- [[Q54] onCleared에서 리소스 정리 방식 vs AutoCloseable](https://github.com/android-afterhours/2026-android-tech-book-study/issues/155)
+
