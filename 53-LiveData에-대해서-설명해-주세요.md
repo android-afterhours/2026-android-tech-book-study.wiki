@@ -69,8 +69,12 @@ class LifecycleBoundObserver extends ObserverWrapper implements LifecycleEventOb
 }
 ```
 
-LiveData가 생명주기를 폴링하는 게 아니라, **Lifecycle 쪽에서 상태 변화를 밀어주고** 래퍼가 그것을 활성/비활성 전환과 자동 해제로 번역합니다.
+정리하면 호출 방향은 Lifecycle → LiveData 입니다.
 
+LiveData는 "지금 STARTED인가?"를 스스로 확인하는 코드가 없습니다.
+observe()가 관찰자를 LifecycleBoundObserver(LifecycleEventObserver 구현)로 감싸 owner.getLifecycle().addObserver(wrapper)로 Lifecycle에 등록합니다.
+Activity가 onStart·onStop·onDestroy를 지날 때마다 Lifecycle이 래퍼의 onStateChanged()를 호출합니다.
+래퍼는 그 콜백에서 DESTROYED면 removeObserver()(자동 해제), 아니면 activeStateChanged(shouldBeActive())(활성/비활성 전환)만 수행합니다.
 **(2) 버전 메커니즘 — "최신 값만, 한 번만"**
 
 LiveData는 `mVersion`(set 할 때마다 +1), 관찰자 래퍼는 `mLastVersion`(초기값 -1)을 가집니다.
@@ -151,7 +155,7 @@ class StockLiveData(symbol: String) : LiveData<BigDecimal>() {
 
 ```java
 protected void setValue(T value) {
-    assertMainThread("setValue");   // 아니면 IllegalStateException
+    assertMainThread("setValue");   // 메인스레드가 아니면 IllegalStateException
     mVersion++;
     mData = value;
     dispatchingValue(null);         // 같은 프레임에서 즉시 전달
@@ -182,7 +186,7 @@ protected void postValue(T value) {
 
 ```kotlin
 liveData.postValue("a")
-liveData.value = "b"
+liveData.value = "b" // setvalue
 // 최종 값 "a" — "b"가 먼저 반영되고, 나중에 큐의 Runnable이 "a"로 덮어씀
 ```
 
