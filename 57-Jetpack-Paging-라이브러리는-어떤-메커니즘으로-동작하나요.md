@@ -22,7 +22,7 @@ RemoteMediator┘ (선택)        .cachedIn(viewModelScope)   LazyPagingItems   
 | **`PagingSource<Key, Value>`** | 데이터 | `load(params)`로 **한 페이지**를 가져오는 방법 정의. `LoadResult.Page / Error / Invalid` 반환 |
 | **`RemoteMediator`** (선택) | 데이터 | 네트워크 결과를 **로컬 DB에 캐시**. DB가 단일 진실 공급원(SSOT)이 되는 구조 |
 | **`Pager` + `PagingConfig`** | ViewModel | `pageSize`, `prefetchDistance`, `enablePlaceholders` 등 설정으로 `Flow<PagingData>` 생성 |
-| **`PagingData`** | ViewModel | 페이징된 데이터 스트림 하나의 "세대(generation)". 불변, 내부에 로드 이벤트 채널을 가짐 |
+| **`PagingData`** | ViewModel | `PagingSource` 인스턴스 하나에 대응하는 페이징 데이터 스트림. 불변, 내부에 로드 이벤트 채널을 가짐 |
 | **`PagingDataAdapter`** / `LazyPagingItems` | UI | 아이템 표시 + 스크롤 위치를 **ViewportHint**로 되돌려 다음 로드를 트리거. `loadStateFlow` 제공 |
 
 Paging 2의 `PageKeyedDataSource`·`PositionalDataSource`·`ItemKeyedDataSource`는 Paging 3에서 **`PagingSource` 하나**로 통합되었고, 코루틴·Flow가 1급 지원이며 새로고침·재시도·취소가 내장되었습니다.
@@ -59,15 +59,17 @@ lifecycleScope.launch { viewModel.items.collectLatest { adapter.submitData(it) }
 
 ---
 
-### 2. 내부 구조 — 세대(generation)와 ViewportHint
+### 2. 내부 구조 — generation과 ViewportHint
 
 "스크롤하면 다음 페이지를 불러온다"를 한 문장으로 끝내지 말고 **누가 누구에게 신호를 보내는지** 말할 수 있어야 합니다.
 
-**(1) `Pager`는 `PageFetcher`를 만들고, `PageFetcher`는 `PagingSource`마다 한 "세대"를 돈다**
+**(1) `Pager`는 `PageFetcher`를 만들고, `PageFetcher`는 `PagingSource` 인스턴스마다 하나의 generation을 돌린다**
 
-- `pagingSourceFactory`가 호출되어 `PagingSource` 인스턴스가 생기면, 그 인스턴스에 묶인 `PageFetcherSnapshot`이 **한 세대**입니다. 세대 하나가 `PagingData` 하나를 내보냅니다.
-- `PagingSource`는 **불변 데이터셋을 가정**합니다. 데이터가 바뀌면 `invalidate()`를 호출해 세대를 끝내고, 팩토리로 **새 `PagingSource`를 만들어 새 세대**를 시작합니다. Room이 반환하는 `PagingSource`는 테이블 변경 시 자동으로 `invalidate()`를 호출합니다.
-- 새 세대의 첫 로드 키는 이전 세대의 `getRefreshKey(state)`가 돌려준 값입니다. 사용자가 보던 위치(`anchorPosition`) 근처부터 다시 읽어 **스크롤 위치가 튀지 않게** 하는 장치입니다.
+`generation`은 Paging 내부 소스(`PageFetcherSnapshot`의 `generationId`)에서 쓰는 용어로, **`PagingSource` 인스턴스 하나와 그에 묶인 로드 상태·페이지 목록의 수명 단위**입니다. 아래부터는 이 뜻으로 씁니다.
+
+- `pagingSourceFactory`가 호출되어 `PagingSource` 인스턴스가 생기면, 그 인스턴스에 묶인 `PageFetcherSnapshot`이 **하나의 generation**입니다. generation 하나가 `PagingData` 하나를 내보냅니다.
+- `PagingSource`는 **불변 데이터셋을 가정**합니다. 데이터가 바뀌면 `invalidate()`를 호출해 현재 generation을 끝내고, 팩토리로 **새 `PagingSource`를 만들어 새 generation**을 시작합니다. Room이 반환하는 `PagingSource`는 테이블 변경 시 자동으로 `invalidate()`를 호출합니다.
+- 새 generation의 첫 로드 키는 이전 generation의 `getRefreshKey(state)`가 돌려준 값입니다. 사용자가 보던 위치(`anchorPosition`) 근처부터 다시 읽어 **스크롤 위치가 튀지 않게** 하는 장치입니다.
 
 **(2) UI는 데이터를 "받기만" 하는 것이 아니라 "힌트를 되돌려 보낸다"**
 
@@ -120,7 +122,7 @@ CombinedLoadStates ─▶ adapter.loadStateFlow / addLoadStateListener / lazyPag
 
 `refresh`·`append`·`prepend`는 `source`와 `mediator`를 **합친 값**입니다. RemoteMediator 구조에서 캐시가 이미 있는데도 합친 `refresh`가 `Loading`이라 스피너가 잠깐 뜨는 현상은, `source.refresh`와 `mediator.refresh`를 **분리해서** 보면 해결됩니다.
 
-### 4. `retry()` vs `refresh()` vs `invalidate()` — 세 가지는 다른 일이다
+### 4. `retry()` vs `refresh()` vs `invalidate()` — 세 호출의 차이
 
 ```kotlin
 // androidx.paging.PageFetcher (요약)
@@ -129,13 +131,13 @@ fun refresh() { loadRequests.send(LoadRequest.Refresh(triggerRemoteRefresh = tru
 private fun invalidate() { loadRequests.send(LoadRequest.Refresh(triggerRemoteRefresh = false)) }  // "소스가 바뀜"
 ```
 
-| 호출 | 하는 일 | 세대 | 원격 새로고침 |
+| 호출 | 하는 일 | generation | 원격 새로고침 |
 | --- | --- | --- | --- |
 | **`retry()`** | `sourceLoadStates` 중 **`Error`인 방향만** 골라 저장해 둔 `ViewportHint`로 같은 로드를 다시 실행. `RemoteMediator`에도 `retryFailed()` 전달 | 유지 | ❌ |
-| **`refresh()`** | 현재 `PagingSource`를 무효화하고 **새 세대** 시작. `getRefreshKey()` 위치부터 로드 | 새로 | ✅ (`RemoteMediator.load(REFRESH)`) |
-| **`PagingSource.invalidate()`** | 새 세대 시작 (Room 변경 시 자동) | 새로 | ❌ |
+| **`refresh()`** | 현재 `PagingSource`를 무효화하고 **새 generation** 시작. `getRefreshKey()` 위치부터 로드 | 새로 | ✅ (`RemoteMediator.load(REFRESH)`) |
+| **`PagingSource.invalidate()`** | 새 generation 시작 (Room 변경 시 자동) | 새로 | ❌ |
 
-내부 코드가 보여주는 두 가지 사실이 면접 포인트입니다.
+내부코드를 보면 다음과 같은 사항도 있습니다.
 
 - `nextLoadKeyOrNull()`에 "**에러 상태면 재시도 전까지 로드를 건너뛴다**"는 조건이 있습니다. 네트워크가 끊긴 채 스크롤해도 요청이 폭주하지 않는 이유이자, **재시도 버튼 없이는 그 방향이 영원히 멈춘다**는 뜻이기도 합니다.
 - `retry()`는 `Channel.RENDEZVOUS`로 받아 **연타해도 한 번만** 처리됩니다. 에러 상태가 아닌 방향은 건드리지 않으므로, 성공한 페이지를 날리지 않고 실패한 요청만 다시 보냅니다. "로딩 실패 → 재시도"에는 `retry()`, "당겨서 새로고침"에는 `refresh()`가 맞습니다.
@@ -231,7 +233,7 @@ override suspend fun load(loadType: LoadType, state: PagingState<Int, Item>): Me
 
 **(5) 데이터가 바뀌어 결과가 어긋나는 경우는 `LoadResult.Invalid`**
 
-`LIMIT/OFFSET` 기반 소스에서 로드 도중 DB가 바뀌면 중복·누락이 생깁니다. 로드 후 소스가 무효화됐는지 확인하고 **`LoadResult.Invalid`** 를 반환하면 Paging이 그 세대의 대기 중인 로드를 모두 버리고 새 세대를 시작합니다. 에러로 표시되지 않고 조용히 다시 읽는 경로입니다.
+`LIMIT/OFFSET` 기반 소스에서 로드 도중 DB가 바뀌면 중복·누락이 생깁니다. 로드 후 소스가 무효화됐는지 확인하고 **`LoadResult.Invalid`** 를 반환하면 Paging이 그 generation의 대기 중인 로드를 모두 버리고 새 generation을 시작합니다. 에러로 표시되지 않고 조용히 다시 읽는 경로입니다.
 
 <aside>
 💡
@@ -255,7 +257,7 @@ override suspend fun load(loadType: LoadType, state: PagingState<Int, Item>): Me
 
 ---
 
-### 7. `PagingConfig` — 로딩 리듬을 정하는 여섯 개의 값
+### 7. `PagingConfig` — 로드 크기와 시점을 정하는 파라미터
 
 | 파라미터 | 기본값 | 의미 | 조정 기준 |
 | --- | --- | --- | --- |
@@ -264,7 +266,7 @@ override suspend fun load(loadType: LoadType, state: PagingState<Int, Item>): Me
 | `prefetchDistance` | `pageSize` | 끝에서 몇 개 남았을 때 다음 로드를 시작할지 | 0이면 끝에 닿아야 로드. 클수록 매끄럽지만 트래픽 증가 |
 | `enablePlaceholders` | `true` | 전체 개수를 알 때 아직 로드 안 된 자리를 `null`로 표시 | `true`면 `getItem()`이 null일 수 있음. 스크롤바 크기가 정확해지는 대신 null 바인딩 필요 |
 | `maxSize` | 무제한 | 메모리에 유지할 최대 항목 수. 초과 시 반대쪽 페이지 드롭 | 긴 피드에서 메모리 상한. 최소 `pageSize + 2 * prefetchDistance` |
-| `jumpThreshold` | 미정의 | 스크롤이 이 거리 이상 점프하면 현재 세대를 버리고 그 위치에서 재로드 | 빠른 스크롤 시 중간 페이지를 전부 로드하는 낭비 방지. `jumpingSupported = true` 필요 |
+| `jumpThreshold` | 미정의 | 스크롤이 이 거리 이상 점프하면 현재 generation을 버리고 그 위치에서 재로드 | 빠른 스크롤 시 중간 페이지를 전부 로드하는 낭비 방지. `jumpingSupported = true` 필요 |
 
 <aside>
 💡
@@ -335,3 +337,6 @@ val items: Flow<PagingData<FeedItem>> = Pager(config) { FeedPagingSource(api) }.
 - [PageFetcherSnapshot.kt 소스 — androidx](https://github.com/androidx/androidx/blob/androidx-main/paging/paging-common/src/commonMain/kotlin/androidx/paging/PageFetcherSnapshot.kt)
 - [PagingData 변환 — Android Developers](https://developer.android.com/topic/libraries/architecture/paging/v3-transform)
 - [Paging 테스트 — Android Developers](https://developer.android.com/topic/libraries/architecture/paging/test)
+
+### 관련 질문
+- [[Q57] 페이징 직접 구현](https://github.com/android-afterhours/2026-android-tech-book-study/issues/159)
