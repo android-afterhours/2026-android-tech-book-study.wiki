@@ -25,7 +25,7 @@ RemoteMediator┘ (선택)        .cachedIn(viewModelScope)   LazyPagingItems   
 | **`PagingData`** | ViewModel | `PagingSource` 인스턴스 하나에 대응하는 페이징 데이터 스트림. 불변, 내부에 로드 이벤트 채널을 가짐 |
 | **`PagingDataAdapter`** / `LazyPagingItems` | UI | 아이템 표시 + 스크롤 위치를 **ViewportHint**로 되돌려 다음 로드를 트리거. `loadStateFlow` 제공 |
 
-Paging 2의 `PageKeyedDataSource`·`PositionalDataSource`·`ItemKeyedDataSource`는 Paging 3에서 **`PagingSource` 하나**로 통합되었고, 코루틴·Flow가 1급 지원이며 새로고침·재시도·취소가 내장되었습니다.
+Paging 2의 `PageKeyedDataSource`·`PositionalDataSource`·`ItemKeyedDataSource`는 Paging 3에서 **`PagingSource` 하나**로 통합되었고, 코루틴·Flow가 기본 API이고(load()가 suspend, 출력이 Flow<PagingData>), LiveData·RxJava는 그 위의 변환으로 제공되며, 새로고침·재시도·취소가 내장되었습니다.
 
 ```kotlin
 class ExamplePagingSource(private val api: ApiService) : PagingSource<Int, Item>() {
