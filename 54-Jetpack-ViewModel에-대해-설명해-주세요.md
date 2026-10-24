@@ -354,4 +354,7 @@ class HomeViewModel(repo: Repo) : ViewModel() {
 
 - [[Q54] 비정상 종료에서 ViewModel의 onCleared() 함수](https://github.com/android-afterhours/2026-android-tech-book-study/issues/154)
 - [[Q54] onCleared에서 리소스 정리 방식 vs AutoCloseable](https://github.com/android-afterhours/2026-android-tech-book-study/issues/155)
+- [[Q54] Dagger 어노테이션에 기존 Java 스펙을 활용한 이유](https://github.com/android-afterhours/2026-android-tech-book-study/issues/157)
+
+
 
