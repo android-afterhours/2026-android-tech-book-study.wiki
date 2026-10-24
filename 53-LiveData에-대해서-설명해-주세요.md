@@ -110,7 +110,7 @@ class StockLiveData(symbol: String) : LiveData<BigDecimal>() {
 
 ---
 
-### 3. 보장은 세 지점에서 이뤄진다
+### 3. 생명주기 인식이 보장되는 세 지점
 
 | 시점 | 장치 (2절 번호) | 효과 |
 | --- | --- | --- |
@@ -176,7 +176,7 @@ protected void postValue(T value) {
 | **연속 호출** | 전부 전달 | 처리 전 호출분은 **마지막 값으로 병합** |
 | **적합한 상황** | 클릭·생명주기 콜백 등 이미 메인인 경우 | 백그라운드 스레드에서 결과 전달 |
 
-### 6. 함정 두 가지
+### 6. 주의할 동작 두 가지
 
 **(1) 순서 역전**
 
@@ -197,13 +197,6 @@ thread {
 ```
 
 "로딩이 가끔 안 보인다"는 버그의 전형적 원인입니다. 코루틴에서는 `withContext(IO)`로 작업만 보내고 **값 반영은 메인에서 `.value =`** 로 하면 순서와 중간 상태가 모두 보존됩니다.
-
-<aside>
-💡
-
-JVM 단위 테스트에는 메인 Looper가 없어 `setValue`는 예외, `postValue`는 영원히 미처리됩니다. `InstantTaskExecutorRule`이 `ArchTaskExecutor`를 동기 실행기로 바꿔 둘 다 즉시 실행되게 합니다.
-
-</aside>
 
 ---
 
@@ -321,7 +314,7 @@ val merged = MediatorLiveData<List<Diary>>().apply {
 
 ---
 
-### 11. LiveData ↔ Flow 상호 변환 — 두 세계가 만나는 지점
+### 11. LiveData ↔ Flow 상호 변환
 
 Room·Repository는 Flow를 반환하고 화면은 LiveData로 받는 혼합 구조가 흔합니다. 변환 함수의 **타임아웃 동작**이 면접 포인트입니다.
 
