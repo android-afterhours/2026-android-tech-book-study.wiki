@@ -353,3 +353,7 @@ val userFlow: Flow<User> = userLiveData.asFlow()                 // observeForev
 - [SingleLiveEvent.kt — skydoves gist](https://gist.github.com/skydoves/60f83bf678803e3b65742d541aba935f)
 - [Migrating from LiveData to Kotlin's Flow — Jose Alcérreca](https://medium.com/androiddevelopers/migrating-from-livedata-to-kotlins-flow-379292f419fb)
 - [LiveData beyond the ViewModel (Transformations · MediatorLiveData) — Jose Alcérreca](https://medium.com/androiddevelopers/livedata-beyond-the-viewmodel-reactive-patterns-using-transformations-and-mediatorlivedata-fda520ba00b7)
+
+
+### 관련 질문
+- [[Q53] Flow와 LiveData 비교](https://github.com/android-afterhours/2026-android-tech-book-study/issues/153)
